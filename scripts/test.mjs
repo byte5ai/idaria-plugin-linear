@@ -4,7 +4,7 @@
  *
  * Node's built-in runner (`node:test` + `node:assert`) drives the tests;
  * esbuild (already a dev dependency) transpiles each `tests/*.test.ts` into
- * `.test-build/` first. `@omadia/plugin-api` and `@omadia/integration-linear`
+ * `.test-build/` first. `@idaria/plugin-api` and `@idaria/integration-linear`
  * are only ever imported for their types, so those imports are erased and
  * nothing has to resolve a host package. `zod` is a real import and IS bundled
  * from the local devDependency — the host provides it at runtime, but a test
@@ -44,7 +44,7 @@ await build({
   target: 'node20',
   sourcemap: 'inline',
   logLevel: 'error',
-  external: ['@omadia/plugin-api', '@omadia/integration-linear'],
+  external: ['@idaria/plugin-api', '@idaria/integration-linear'],
 });
 
 const built = readdirSync(outDir)

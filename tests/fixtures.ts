@@ -12,7 +12,7 @@ import type {
   LinearWorkflowState,
   SearchIssuesInput,
   UpdateIssueInput,
-} from '@omadia/integration-linear';
+} from '@idaria/integration-linear';
 
 import type { Caller, CallerReader } from '../src/caller.js';
 
@@ -47,7 +47,7 @@ export interface MockLinear {
   setIssue(issue: LinearIssueDetail): void;
 }
 
-export const TEAM_OMA: LinearTeam = { id: 'team-oma', key: 'OMA', name: 'Omadia' };
+export const TEAM_OMA: LinearTeam = { id: 'team-oma', key: 'OMA', name: 'idaria' };
 export const TEAM_WEB: LinearTeam = { id: 'team-web', key: 'WEB', name: 'Website' };
 
 export const STATE_BACKLOG: LinearWorkflowState = {

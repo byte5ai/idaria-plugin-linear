@@ -141,7 +141,7 @@ describe('manifest.yaml <-> package.json', () => {
     // only. A sibling plugin listed here is reported to the operator as a
     // missing dependency on every upload, however correctly it is installed;
     // the tie to the connection is `depends_on` and `requires` in the manifest.
-    assert.deepEqual(Object.keys(pkg.peerDependencies).sort(), ['@omadia/plugin-api', 'zod']);
+    assert.deepEqual(Object.keys(pkg.peerDependencies).sort(), ['@idaria/plugin-api', 'zod']);
     assert.equal(
       (pkg as unknown as { dependencies?: unknown }).dependencies,
       undefined,
@@ -192,7 +192,7 @@ describe('manifest.yaml <-> code', () => {
   });
 
   it('depends on the connection, so the secret chain resolves', () => {
-    assert.deepEqual(listItems('depends_on'), ['@omadia/integration-linear']);
+    assert.deepEqual(listItems('depends_on'), ['@idaria/integration-linear']);
   });
 
   it('requires the Linear API capability, and not as an optional', () => {

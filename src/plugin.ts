@@ -1,12 +1,12 @@
-import type { LinearClient } from '@omadia/integration-linear';
-import type { PluginContext } from '@omadia/plugin-api';
+import type { LinearClient } from '@idaria/integration-linear';
+import type { PluginContext } from '@idaria/plugin-api';
 
 import { createCallerReader, type TurnContextService } from './caller.js';
 import { registerToolkit } from './registerTools.js';
 import { createToolkit, isWriteMode, type WriteMode } from './toolkit.js';
 
 /**
- * `@omadia/plugin-linear` — the Linear tools.
+ * `@idaria/plugin-linear` — the Linear tools.
  *
  * A capability plugin of kind `tool` (spec 2042 §5.10, ADR-0014): it registers
  * the Linear tools with the kernel and holds no credential. The plugin has no
@@ -16,7 +16,7 @@ import { createToolkit, isWriteMode, type WriteMode } from './toolkit.js';
  *
  * Reaching Linear is entirely the connection plugin's job:
  *
- *     depends_on: ["@omadia/integration-linear"]   secret chain, activation order
+ *     depends_on: ["@idaria/integration-linear"]   secret chain, activation order
  *     requires:   ["linear.api@^2"]                makes ctx.services.get legal
  *
  * Both declarations are needed and neither substitutes for the other. This
@@ -42,7 +42,7 @@ import { createToolkit, isWriteMode, type WriteMode } from './toolkit.js';
  * keys that do exist.
  */
 
-export const PLUGIN_ID = '@omadia/plugin-linear' as const;
+export const PLUGIN_ID = '@idaria/plugin-linear' as const;
 
 /** The capability this plugin consumes. Must match `requires:` in manifest.yaml
  *  and `provides:` in the connection's manifest. */
@@ -73,8 +73,8 @@ export async function activate(ctx: PluginContext): Promise<LinearToolsHandle> {
   if (!client) {
     throw new Error(
       `plugin-linear: service '${LINEAR_API_SERVICE_NAME}' is not published. Install and configure ` +
-        "@omadia/integration-linear; this plugin must declare requires: ['linear.api@^2'] and " +
-        "depends_on: ['@omadia/integration-linear'].",
+        "@idaria/integration-linear; this plugin must declare requires: ['linear.api@^2'] and " +
+        "depends_on: ['@idaria/integration-linear'].",
     );
   }
 

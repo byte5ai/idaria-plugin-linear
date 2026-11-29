@@ -1,31 +1,31 @@
 schema_version: "1"
 
 # ===========================================================================
-# @omadia/plugin-linear — the Linear tools
+# @idaria/plugin-linear — the Linear tools
 # ---------------------------------------------------------------------------
 # A capability plugin of kind `tool` (spec 2042 §5.10, ADR-0014): it registers
 # the Linear tools with the kernel (`ctx.tools.register`) and holds no
 # credential. Linear is reached only through the Linear API capability
-# published by @omadia/integration-linear, which also holds the key.
+# published by @idaria/integration-linear, which also holds the key.
 #
 # No persona and no model loop of its own: the working rules for an agent ship
 # as the agent templates below, which an operator turns into an agent in the
-# Agent Builder. Until 0.5.0 this package was `@omadia/agent-linear`; the core
+# Agent Builder. Until 0.5.0 this package was `@idaria/agent-linear`; the core
 # has no rename, so a stack with that id installed uninstalls it first.
 #
 # Sources of truth (do not guess):
 #   Client contract   the connection's INTEGRATION.md
-#   Runtime contract  omadia/middleware/packages/plugin-api/src/pluginContext.ts
-#   Packaging guide   omadia/docs/creating-plugins.md
+#   Runtime contract  idaria/middleware/packages/plugin-api/src/pluginContext.ts
+#   Packaging guide   idaria/docs/creating-plugins.md
 # ===========================================================================
 
 identity:
-  id: "@omadia/plugin-linear" # === package.json "name"
+  id: "@idaria/plugin-linear" # === package.json "name"
   kind: "tool"
   # The bucket every tool of this plugin is filed under (`ctx.domain`).
   domain: "linear"
   name: "Linear"
-  version: "0.6.0" # === package.json "version"
+  version: "0.7.0" # === package.json "version"
   # Locale map, not a bare string (#885): a bare string is read as English, so
   # German in this slot would surface as the English description in the Hub.
   description:
@@ -33,8 +33,8 @@ identity:
     de: "Arbeitet aus jedem Kanal mit Linear-Aufgaben: sucht und liest sie, listet Projekte und Zyklen auf, legt Aufgaben an, ändert und kommentiert sie. In der Voreinstellung wird jede Änderung erst als Vorschau gezeigt und nur nach ausdrücklicher Bestätigung übernommen."
   authors:
     - name: "byte5 GmbH"
-      email: "info@omadia.ai"
-      url: "https://omadia.ai"
+      email: "info@idaria.ai"
+      url: "https://idaria.ai"
   license: "MIT"
   categories:
     - "productivity"
@@ -57,7 +57,7 @@ privacy_class: "strict"
 # The credential chain. `ctx.secrets` resolves along this, which is why this
 # plugin never declares `linear_api_key` itself.
 depends_on:
-  - "@omadia/integration-linear"
+  - "@idaria/integration-linear"
 
 # The typed client. `requires:` (not `optional_requires:`) is correct here
 # because the provider's manifest really does declare `provides: ["linear.api@2"]`
@@ -372,7 +372,7 @@ agent_templates:
 
       ## What "me" means
 
-      Omadia reaches Linear with one API key, and every call acts as the
+      idaria reaches Linear with one API key, and every call acts as the
       key's owner.
 
       - `assignee: "me"` is the key's owner, whoever is asking. When the
@@ -387,7 +387,7 @@ agent_templates:
       attachments, initiatives and customers; other trackers such as GitHub
       Issues and Jira.
     capabilities:
-      - "@omadia/plugin-linear"
+      - "@idaria/plugin-linear"
 
   - id: "linear-de"
     name: "Linear-Assistent"
@@ -562,7 +562,7 @@ agent_templates:
 
       ## Was „ich“ bedeutet
 
-      omadia erreicht Linear mit einem einzigen API-Schlüssel, und jeder
+      idaria erreicht Linear mit einem einzigen API-Schlüssel, und jeder
       Aufruf handelt als dessen Inhaber.
 
       - `assignee: "me"` (mir, mich, meine) ist der Inhaber des Schlüssels,
@@ -579,7 +579,7 @@ agent_templates:
       ändern; Linear-Dokumente, Anhänge, Initiativen und Kunden; andere
       Tracker wie GitHub Issues und Jira.
     capabilities:
-      - "@omadia/plugin-linear"
+      - "@idaria/plugin-linear"
 
 ui:
   settings_schema: null

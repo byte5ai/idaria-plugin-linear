@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { NativeToolSpec, ToolsAccessor } from '@omadia/plugin-api';
+import type { NativeToolSpec, ToolsAccessor } from '@idaria/plugin-api';
 import { z } from 'zod';
 
 import { registerToolkit, toNativeToolSpec } from '../src/registerTools.js';

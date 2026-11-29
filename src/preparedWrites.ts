@@ -1,4 +1,4 @@
-import type { UpdateIssueInput } from '@omadia/integration-linear';
+import type { UpdateIssueInput } from '@idaria/integration-linear';
 
 import type { Caller } from './caller.js';
 import { LinearAgentError, quoted } from './errors.js';

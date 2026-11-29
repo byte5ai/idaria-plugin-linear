@@ -709,7 +709,7 @@ describe('linear_get_issue', () => {
       issues: [makeIssue({ comments: [makeComment({ author: undefined })] })],
     });
     const out = await run(toolkit, 'linear_get_issue', { key: 'OMA-7' });
-    assert.equal((out['comments'] as { author: string }[])[0]?.author, 'Omadia');
+    assert.equal((out['comments'] as { author: string }[])[0]?.author, 'idaria');
   });
 
   it('says the issue does not exist instead of returning nothing', async () => {
