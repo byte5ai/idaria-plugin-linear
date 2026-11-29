@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { LinearClient } from '@omadia/integration-linear';
+import type { LinearClient } from '@idaria/integration-linear';
 
 import {
   createLinearLookups,

@@ -8,7 +8,7 @@ import type {
   LinearTeam,
   LinearUser,
   LinearWorkflowState,
-} from '@omadia/integration-linear';
+} from '@idaria/integration-linear';
 
 import { LinearAgentError, quoted } from './errors.js';
 

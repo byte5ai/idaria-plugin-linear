@@ -18,13 +18,13 @@
  * anything the host does not already ship has to be inlined. Two imports are
  * therefore kept external and must NOT be bundled:
  *
- *   - `@omadia/plugin-api` — a host-provided peer. Inlining it would fork the
+ *   - `@idaria/plugin-api` — a host-provided peer. Inlining it would fork the
  *     host's own types at runtime.
  *   - `zod` — also host-provided (the middleware ships zod 4, whose
  *     `z.toJSONSchema` builds the tools' input schemas in registerTools.ts).
  *     Inlining it would ship a second copy of what the host already has.
  *
- * `@omadia/integration-linear` needs no entry: this package imports only its
+ * `@idaria/integration-linear` needs no entry: this package imports only its
  * types, so the import is erased before esbuild ever resolves it.
  *
  * ## Why declarations are emitted separately
@@ -96,7 +96,7 @@ await build({
   legalComments: 'none',
   logLevel: 'info',
   // Host-provided peers — must resolve from the host's node_modules at runtime.
-  external: ['@omadia/plugin-api', 'zod'],
+  external: ['@idaria/plugin-api', 'zod'],
 });
 
 // --- 2) declarations -------------------------------------------------------

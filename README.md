@@ -1,4 +1,4 @@
-# `@omadia/plugin-linear`
+# `@idaria/plugin-linear`
 
 The **Linear tools**: a capability plugin (`kind: tool`) that gives an agent
 the Linear tools. With them an agent can search and read Linear issues, and
@@ -11,13 +11,13 @@ templates** (English and German), from which an operator creates a Linear
 agent in the Agent Builder.
 
 It holds no credential. Linear is reached through the **Linear API capability**
-(`linear.api@2`) published by [`@omadia/integration-linear`](https://github.com/byte5ai/omadia-integration-linear),
+(`linear.api@2`) published by [`@idaria/integration-linear`](https://github.com/byte5ai/idaria-integration-linear),
 which owns the personal API key and the `api.linear.app` egress allow-list. The
 client contract is that package's `INTEGRATION.md`; read it before changing
 anything here.
 
 ```
-@omadia/integration-linear          @omadia/plugin-linear
+@idaria/integration-linear          @idaria/plugin-linear
   linear_api_key (secret)             default_team_key, linear_write_mode
   provides: linear.api@2      <────   requires: linear.api@^2
   egress: api.linear.app              egress: none
@@ -29,12 +29,12 @@ You need a Linear workspace and a personal API key of one of its members
 (Linear → Settings → Security & access → Personal API keys); Linear's Free
 plan is enough. The key goes into the connection, not into this plugin.
 
-1. Install and configure `@omadia/integration-linear` first, and check it
+1. Install and configure `@idaria/integration-linear` first, and check it
    with **Verbindung testen** (see its README). Without it this plugin's
    `requires:` is unresolved and it will not activate.
 2. `npm run build` here, then in the web UI: **Store** (`/store`) → source
    switch **Lokal** → box "Neues Agent-Package hochladen." → **Datei wählen**
-   → `out/omadia-plugin-linear-<version>.zip`. Expect "✓ Hochgeladen" and a
+   → `out/idaria-plugin-linear-<version>.zip`. Expect "✓ Hochgeladen" and a
    card **Linear** among the capabilities. (Or
    `POST /api/v1/install/plugins/:id` followed by `/configure`.)
 3. Install the card and enter the **Standard-Teamkürzel** (default team
@@ -59,9 +59,9 @@ plan is enough. The key goes into the connection, not into this plugin.
    - create one from a template: **Agent-Builder** (`/admin/builder`) →
      **Neuer Agent** → **Ausgangspunkt** "Linear Assistant — Linear" or
      "Linear-Assistent — Linear". The template fills in name, description and
-     instructions and suggests the capability `@omadia/plugin-linear`: tick
+     instructions and suggests the capability `@idaria/plugin-linear`: tick
      it, choose who may reach the agent, and **Agent anlegen**; or
-   - grant `@omadia/plugin-linear` to an existing agent. Such an agent gets the
+   - grant `@idaria/plugin-linear` to an existing agent. Such an agent gets the
      tools and their descriptions, which carry the write rule, but not the
      template's working rules for searching and answering.
 
@@ -71,10 +71,10 @@ step. When a release raises the capability it needs (`linear.api@^1` →
 `@^2`), upload the connection first. Uploaded the other way round, the host
 has been seen to activate these tools anyway, against the old connection.
 
-**Coming from `@omadia/agent-linear`** (this package up to 0.5.0, the Linear
-agent plugin before it): omadia has no way to rename a plugin, so the new id
-is a new plugin. Uninstall `@omadia/agent-linear`, then install this one as
-above and enter the team key and write mode again. Since omadia 0.226 the old
+**Coming from `@idaria/agent-linear`** (this package up to 0.5.0, the Linear
+agent plugin before it): idaria has no way to rename a plugin, so the new id
+is a new plugin. Uninstall `@idaria/agent-linear`, then install this one as
+above and enter the team key and write mode again. Since idaria 0.226 the old
 one does not run anyway; its Store page says "Aktivierung fehlgeschlagen".
 
 ## Using it
@@ -105,10 +105,10 @@ under the person who asked.
 ## Known limits
 
 - **One identity.** Every read and every change acts as the owner of the API
-  key. Who asked in omadia is not visible in Linear, and everyone who can
+  key. Who asked in idaria is not visible in Linear, and everyone who can
   reach an agent with these tools can read what that key can read. Per-user
   identity would need OAuth, which is not built.
-- **No Push.** Linear does not notify omadia; the agent answers only when
+- **No Push.** Linear does not notify idaria; the agent answers only when
   asked.
 - **Speed.** The agent's model calls the tools itself, one model round per
   tool call, so an answer takes some seconds. Linear itself answers in well
@@ -133,13 +133,13 @@ under the person who asked.
 |---|---|---|
 | Red badge and banner on the Linear connection; the chat answer says Linear rejected the API key. | The key was revoked, mistyped or belongs to another workspace. Log: `connection check: Linear rejected the API key (http_401)`, at call time `Linear rejected the API key during a request (http_401) — status set to error`. | Paste a valid key on the connection's page, section **Setup-Felder editieren**, then **Verbindung testen**. |
 | The plugin does not activate, or the install reports a missing capability. | The connection is not installed, or is older than the capability this plugin requires. | Install or update the connection, then this plugin. |
-| `@omadia/agent-linear` shows "Aktivierung fehlgeschlagen", retired kind `agent`. | The plugin this package replaces, on omadia 0.226 or newer. | Uninstall it and install `@omadia/plugin-linear`. |
-| An agent never uses Linear. | The plugin is installed but granted to no agent. | Create an agent from the Linear template, or grant `@omadia/plugin-linear` to the agent (step 6). |
+| `@idaria/agent-linear` shows "Aktivierung fehlgeschlagen", retired kind `agent`. | The plugin this package replaces, on idaria 0.226 or newer. | Uninstall it and install `@idaria/plugin-linear`. |
+| An agent never uses Linear. | The plugin is installed but granted to no agent. | Create an agent from the Linear template, or grant `@idaria/plugin-linear` to the agent (step 6). |
 | Reading works, every change fails at Linear. | The API key is restricted to reading. | Set **Änderungen in Linear** to "Aus (nur lesen)", or use a key with write access. |
 | "The prepared change expired …" after a yes. | More than ten minutes passed since the preview. | Ask for the change again and confirm the new preview. |
 | "No change is waiting for confirmation …" after a yes. | The change was already written, a newer preview replaced it, or it expired more than a day ago. | Check Linear; ask for the change again if it is missing. |
 | "Linear is rate-limiting this API key …" | The key's request budget is spent. | Wait until the reset time named in the answer. |
-| "No projects", "no current cycle", nothing in triage. | The team does not use projects or cycles, or triage is off (Linear → team settings). | Nothing to fix in omadia. |
+| "No projects", "no current cycle", nothing in triage. | The team does not use projects or cycles, or triage is off (Linear → team settings). | Nothing to fix in idaria. |
 | "No team with key …", listing other keys. | **Standard-Teamkürzel** is wrong, or the request named an unknown team. | Correct the setting on the plugin's page. |
 | Changes are refused with "This call belongs to no conversation …". | The call came from a routine or another plugin, where nobody can confirm. | Ask in a chat, or use the `direct` mode for automated changes. |
 | An answer mentions a preview from another chat. | The host adds matching turns from the same user's other chats to the context. A preview stays bound to the conversation that made it and cannot be confirmed elsewhere. | Nothing to fix; confirm in the chat that showed the preview. |
@@ -321,11 +321,11 @@ npm run build            # typecheck + test + zip into out/
 ```
 
 `npm run typecheck` compiles against the **built** declarations of the adjacent
-checkouts (`../omadia-integration-linear/dist`, `../omadia/middleware/packages/plugin-api/dist`)
+checkouts (`../idaria-integration-linear/dist`, `../idaria/middleware/packages/plugin-api/dist`)
 through tsconfig `paths`. If the connection package has not been built, the
 Linear types resolve to nothing — run its `npm run build` first.
 
-`zod` and `@omadia/plugin-api` are host-provided peers and are kept **external**
+`zod` and `@idaria/plugin-api` are host-provided peers and are kept **external**
 in the bundle; the host ships zod 4, whose `z.toJSONSchema` builds the tools'
 input schemas.
 
@@ -336,7 +336,7 @@ input schemas.
   from the toolkit at activation. Declaring the schemas a second time in the
   manifest would be a copy with nothing to keep it honest. A test holds the
   list to the toolkit's ids in every write mode.
-- **`compat.core: ">=1.78.0 <2.0"`** (omadia 0.219 and later). The first
+- **`compat.core: ">=1.78.0 <2.0"`** (idaria 0.219 and later). The first
   kernel that knows the capability kinds, `agent_templates:` and
   `side_effects`.
 - **`self_test: false`, and no connection check of its own.** Whether the API

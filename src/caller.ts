@@ -18,7 +18,7 @@
  */
 
 /** The part of the host's turn context this package reads. Declared here
- *  because the service is the host's own object and `@omadia/plugin-api`
+ *  because the service is the host's own object and `@idaria/plugin-api`
  *  exports no type for it; every value is checked before it is used. */
 export interface TurnContextService {
   current(): TurnSnapshot | undefined;

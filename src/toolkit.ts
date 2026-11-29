@@ -11,7 +11,7 @@ import type {
   LinearUser,
   LinearWorkflowState,
   UpdateIssueInput,
-} from '@omadia/integration-linear';
+} from '@idaria/integration-linear';
 import { z } from 'zod';
 
 import type { CallerReader } from './caller.js';
@@ -366,7 +366,7 @@ function detailIssue(issue: LinearIssueDetail): Record<string, unknown> {
     .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt))
     .slice(-MAX_COMMENTS_RETURNED)
     .map((c) => ({
-      author: c.author ?? 'Omadia',
+      author: c.author ?? 'idaria',
       createdAt: c.createdAt,
       body: excerpt(c.body, MAX_COMMENT_CHARS),
     }));

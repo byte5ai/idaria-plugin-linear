@@ -4,7 +4,7 @@
   // concern — see tsconfig.build.json, which narrows rootDir to src/.
   //
   // Both `paths` entries point at BUILT declarations of adjacent checkouts.
-  // `@omadia/integration-linear` therefore has to have run its own
+  // `@idaria/integration-linear` therefore has to have run its own
   // `npm run build` (or at least `tsc -p tsconfig.build.json`) before this
   // package typechecks — the alternative is re-declaring `LinearClient` here,
   // which is the drift the client contract exists to prevent.
@@ -26,8 +26,8 @@
     "skipLibCheck": true,
     "baseUrl": ".",
     "paths": {
-      "@omadia/plugin-api": ["../omadia/middleware/packages/plugin-api/dist/index.d.ts"],
-      "@omadia/integration-linear": ["../omadia-integration-linear/dist/plugin.d.ts"]
+      "@idaria/plugin-api": ["../idaria/middleware/packages/plugin-api/dist/index.d.ts"],
+      "@idaria/integration-linear": ["../idaria-integration-linear/dist/plugin.d.ts"]
     }
   },
   "include": ["src/**/*.ts", "tests/**/*.ts"],

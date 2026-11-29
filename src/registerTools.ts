@@ -1,4 +1,4 @@
-import type { NativeToolSpec, ToolsAccessor } from '@omadia/plugin-api';
+import type { NativeToolSpec, ToolsAccessor } from '@idaria/plugin-api';
 import { z } from 'zod';
 
 import type { ToolDescriptor, Toolkit } from './toolkit.js';

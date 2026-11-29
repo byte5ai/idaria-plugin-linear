@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { NativeToolHandler, NativeToolSpec, PluginContext } from '@omadia/plugin-api';
+import type { NativeToolHandler, NativeToolSpec, PluginContext } from '@idaria/plugin-api';
 
 import {
   activate,
@@ -171,7 +171,7 @@ describe('activate', () => {
     await assert.rejects(activate(ctx), (err: unknown) => {
       assert.ok(err instanceof Error);
       assert.match(err.message, /linear\.api/);
-      assert.match(err.message, /@omadia\/integration-linear/);
+      assert.match(err.message, /@idaria\/integration-linear/);
       assert.match(err.message, /requires/);
       return true;
     });
@@ -345,7 +345,7 @@ describe('turn context', () => {
 
 describe('constants', () => {
   it('agrees with the manifest and package.json on the plugin id', () => {
-    assert.equal(PLUGIN_ID, '@omadia/plugin-linear');
+    assert.equal(PLUGIN_ID, '@idaria/plugin-linear');
   });
 
   it('names the capability the connection publishes', () => {
