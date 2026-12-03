@@ -321,9 +321,11 @@ npm run build            # typecheck + test + zip into out/
 ```
 
 `npm run typecheck` compiles against the **built** declarations of the adjacent
-checkouts (`../idaria-integration-linear/dist`, `../idaria/middleware/packages/plugin-api/dist`)
+checkouts (`../idaria-integration-linear/dist`, `../odoo-bot/middleware/packages/plugin-api/dist`)
 through tsconfig `paths`. If the connection package has not been built, the
-Linear types resolve to nothing — run its `npm run build` first.
+Linear types resolve to nothing — run its `npm run build` first. `../odoo-bot` comes
+from `node <core>/scripts/plugin-sdk-setup.mjs --link <dir holding the plugin checkouts>`
+(script from byte5ai/idaria), which builds the core in `~/.idaria/plugin-sdk`.
 
 `zod` and `@idaria/plugin-api` are host-provided peers and are kept **external**
 in the bundle; the host ships zod 4, whose `z.toJSONSchema` builds the tools'
