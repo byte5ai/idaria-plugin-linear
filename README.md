@@ -314,18 +314,26 @@ src/errors.ts            LinearAgentError: refusals, the errors the host passes 
 ## Development
 
 ```bash
-npm install
+npm ci
 npm run typecheck        # tsc --noEmit over src/ and tests/
 npm test                 # node:test via esbuild, no test framework
 npm run build            # typecheck + test + zip into out/
 ```
 
-`npm run typecheck` compiles against the **built** declarations of the adjacent
-checkouts (`../idaria-integration-linear/dist`, `../odoo-bot/middleware/packages/plugin-api/dist`)
-through tsconfig `paths`. If the connection package has not been built, the
-Linear types resolve to nothing — run its `npm run build` first. `../odoo-bot` comes
-from `node <core>/scripts/plugin-sdk-setup.mjs --link <dir holding the plugin checkouts>`
-(script from byte5ai/idaria), which builds the core in `~/.idaria/plugin-sdk`.
+`@idaria/plugin-api` comes from npm, pinned to an exact version in
+`devDependencies`; `npm ci` is the whole setup, no core checkout is needed. That
+version equals the lower bound of `compat.core` in `manifest.yaml` (ADR 0405 in
+byte5ai/idaria): the packaging script fails if they differ, so raise both
+together. The host provides the package at runtime (a peer, `external` in the
+bundle).
+
+A version built this way installs only on idaria v0.271.1 or later
+(`compat.core` `>=1.120.0`); check the target hosts before publishing to the Hub.
+
+`npm run typecheck` also compiles against the **built** declarations of the
+adjacent connection package (`../idaria-integration-linear/dist`) through a
+tsconfig `paths` entry. If that package has not been built, the Linear types
+resolve to nothing: run `npm ci && npm run build` there first.
 
 `zod` and `@idaria/plugin-api` are host-provided peers and are kept **external**
 in the bundle; the host ships zod 4, whose `z.toJSONSchema` builds the tools'
@@ -338,9 +346,10 @@ input schemas.
   from the toolkit at activation. Declaring the schemas a second time in the
   manifest would be a copy with nothing to keep it honest. A test holds the
   list to the toolkit's ids in every write mode.
-- **`compat.core: ">=1.78.0 <2.0"`** (idaria 0.219 and later). The first
-  kernel that knows the capability kinds, `agent_templates:` and
-  `side_effects`.
+- **`compat.core: ">=1.120.0 <2.0"`** (idaria v0.271.1 and later): equal to the
+  SDK the package builds against (ADR 0405 §8). (Before that the floor was 1.78.0,
+  the first kernel that knows the capability kinds, `agent_templates:` and
+  `side_effects`.)
 - **`self_test: false`, and no connection check of its own.** Whether the API
   key works is the Linear connection's answer: it exports the check core runs
   after every activation and shows in the Store. This plugin holds no
