@@ -158,8 +158,8 @@ describe('manifest.yaml <-> code', () => {
     assert.equal(scalar('domain'), 'linear');
   });
 
-  it('asks for the kernel that knows capability kinds, templates and tool effects', () => {
-    assert.equal(scalar('core'), '>=1.78.0 <2.0');
+  it('asks for hosts from the SDK version it builds against (ADR 0405)', () => {
+    assert.equal(scalar('core'), '>=1.120.0 <2.0');
   });
 
   it('declares the effect of every tool the code has, and of no other', () => {

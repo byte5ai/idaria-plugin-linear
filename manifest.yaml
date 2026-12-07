@@ -40,11 +40,12 @@ identity:
     - "productivity"
     - "development"
 
-# 1.78.0: the kernel that knows the capability kinds, `agent_templates:` and
+# Previously 1.78.0: the kernel that knows the capability kinds, `agent_templates:` and
 # `capabilities[].side_effects`. An older one would read this package as an
 # agent plugin without a prompt.
 compat:
-  core: ">=1.78.0 <2.0"
+  # Lower bound = exact @idaria/plugin-api devDependency (ADR 0405 §8); 1.120.0 is the first version on npm.
+  core: ">=1.120.0 <2.0"
   node: ">=20"
 
 # Safe to grant to more than one agent. The kernel keeps a single

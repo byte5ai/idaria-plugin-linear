@@ -3,7 +3,8 @@
   // compiler, not a surprise at `node --test` time. Emit is a separate
   // concern — see tsconfig.build.json, which narrows rootDir to src/.
   //
-  // Both `paths` entries point at BUILT declarations of adjacent checkouts.
+  // The `paths` entry points at the BUILT declarations of the adjacent connection
+  // package.
   // `@idaria/integration-linear` therefore has to have run its own
   // `npm run build` (or at least `tsc -p tsconfig.build.json`) before this
   // package typechecks — the alternative is re-declaring `LinearClient` here,
@@ -26,7 +27,6 @@
     "skipLibCheck": true,
     "baseUrl": ".",
     "paths": {
-      "@idaria/plugin-api": ["../odoo-bot/middleware/packages/plugin-api/dist/index.d.ts"],
       "@idaria/integration-linear": ["../idaria-integration-linear/dist/plugin.d.ts"]
     }
   },
