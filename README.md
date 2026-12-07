@@ -332,8 +332,8 @@ A version built this way installs only on idaria v0.271.1 or later
 
 `npm run typecheck` also compiles against the **built** declarations of the
 adjacent connection package (`../idaria-integration-linear/dist`) through a
-tsconfig `paths` entry. If that package has not been built, the Linear types
-resolve to nothing: run `npm ci && npm run build` there first.
+tsconfig `paths` entry. If that package has not been built, the typecheck fails
+on the missing Linear types: run `npm ci && npm run build` there first.
 
 `zod` and `@idaria/plugin-api` are host-provided peers and are kept **external**
 in the bundle; the host ships zod 4, whose `z.toJSONSchema` builds the tools'
