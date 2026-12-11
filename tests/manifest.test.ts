@@ -22,7 +22,7 @@ import { createLog, createMockLinear, createTurns } from './fixtures.js';
  * promises are load-bearing and fail silently rather than loudly:
  *
  *   - a version that disagrees with package.json ships a permanently
- *     mislabelled artefact (hub versions are immutable);
+ *     mislabelled artefact (idaria Hub versions are immutable);
  *   - an entry that disagrees with the build produces a plugin core cannot
  *     start;
  *   - the Linear API capability under `optional_requires:` instead of
@@ -31,7 +31,7 @@ import { createLog, createMockLinear, createTurns } from './fixtures.js';
  *   - a redeclared `linear_api_key` field would override the connection's
  *     secret with an empty one and nothing would warn;
  *   - a tool without a declared effect is checked by the kernel as a write;
- *   - a persona, a prompt partial or the retired kind `agent` makes the host
+ *   - a personality, a prompt partial or the retired kind `agent` makes the host
  *     refuse the upload.
  *
  * Line-oriented rather than a YAML parse: the package's only dependencies are
@@ -138,7 +138,7 @@ describe('manifest.yaml <-> package.json', () => {
 
   it('lists the host packages as peers, and no sibling plugin', () => {
     // The host's upload check compares peerDependencies with its own packages
-    // only. A sibling plugin listed here is reported to the operator as a
+    // only. A sibling plugin listed here is reported to the administrator as a
     // missing dependency on every upload, however correctly it is installed;
     // the tie to the connection is `depends_on` and `requires` in the manifest.
     assert.deepEqual(Object.keys(pkg.peerDependencies).sort(), ['@idaria/plugin-api', 'zod']);
@@ -180,8 +180,8 @@ describe('manifest.yaml <-> code', () => {
     });
   });
 
-  it('ships no persona, no prompt partial and no model settings', () => {
-    // The host refuses a package with a persona of its own (422
+  it('ships no personality, no prompt partial and no model settings', () => {
+    // The host refuses a package with a personality of its own (422
     // package.persona_declared); a capability has no model loop to configure.
     for (const key of ['skills', 'llm', 'persona', 'speaker', 'personality', 'system_prompt']) {
       assert.ok(!new RegExp(`^${key}:`, 'm').test(manifest), `top-level '${key}:' must not be declared`);
@@ -235,7 +235,7 @@ describe('manifest.yaml <-> code', () => {
     const values = [...field.matchAll(/- value: "([^"]+)"/g)].map((m) => m[1]);
     assert.deepEqual(values, ['confirm', 'direct', 'off']);
     for (const value of values) assert.ok(isWriteMode(value), `the code does not know '${value}'`);
-    // Every label an operator reads exists in both languages.
+    // Every label an administrator reads exists in both languages.
     assert.equal([...field.matchAll(/^\s+en: "/gm)].length, 5);
     assert.equal([...field.matchAll(/^\s+de: "/gm)].length, 5);
   });
@@ -267,7 +267,7 @@ describe('manifest.yaml <-> code', () => {
     assert.ok(whenToUse, 'playbook.when_to_use must be a folded block');
     assert.match(manifest, /not_for:/);
     for (const needle of [
-      "How a change is applied is the operator's setting",
+      "How a change is applied is the administrator's setting",
       'with confirmation, a change is first prepared and shown to the user as a preview',
       'applied only after the user says yes in a later message',
       'without confirmation it is applied at once',
@@ -342,10 +342,10 @@ describe('agent templates', () => {
   });
 
   it('key the write rules on the tools the agent has', () => {
-    // The template is fixed text and the write mode is the operator's setting.
+    // The template is fixed text and the write mode is the administrator's setting.
     // The model sees its tool list, so the template lets that list decide.
     const en = folded(template('en').instructions);
-    assert.ok(en.includes("Which write tools you have is the operator's setting"));
+    assert.ok(en.includes("Which write tools you have is the administrator's setting"));
     assert.ok(en.includes("`linear_prepare_write` and `linear_commit_write`: a change needs the user's confirmation"));
     assert.ok(en.includes('`linear_write`: a change is applied at once'));
     assert.ok(en.includes('neither: you only read.'));

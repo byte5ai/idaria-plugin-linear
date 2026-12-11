@@ -80,7 +80,7 @@ async function throughHostBridge(
     const name = err instanceof Error && /^[A-Za-z][A-Za-z0-9_$.]{0,63}$/.test(err.name) ? err.name : 'Error';
     return (
       `Error: tool \`${tool.id}\` failed with ${name} [ref err_test]. The error text was ` +
-      'withheld from the model; an operator can find it in the server log under this ref. ' +
+      'withheld from the model; an administrator can find it in the server log under this ref. ' +
       'The outcome is unknown, so do not repeat a call that changes data.'
     );
   }
@@ -271,7 +271,7 @@ describe('refusals reach the model as readable text', () => {
   it('a commit with nothing prepared tells the model to prepare again', async () => {
     const { toolkit, mock } = setup();
     const text = await refusal(toolkit, 'linear_commit_write', {});
-    assert.match(text, /^No change is waiting for confirmation in this conversation/);
+    assert.match(text, /^No change is waiting for confirmation in this chat/);
     assert.match(text, /Nothing was written\. Call linear_prepare_write again/);
     assert.match(text, /commit only after the user confirms it\.$/);
     assertPassable(text);
@@ -335,7 +335,7 @@ describe('refusals reach the model as readable text', () => {
     assertPassable(text);
   });
 
-  it('a call outside any conversation says that it cannot be confirmed there', async () => {
+  it('a call outside any chat says that it cannot be confirmed there', async () => {
     const { toolkit, turns } = setup();
     turns.leave();
 
@@ -344,7 +344,7 @@ describe('refusals reach the model as readable text', () => {
       ['linear_commit_write', {}],
     ] satisfies [string, unknown][]) {
       const text = await refusal(toolkit, id, input);
-      assert.match(text, /^This call belongs to no conversation/);
+      assert.match(text, /^This call belongs to no chat/);
       assert.match(text, /Nothing was written\./);
       assert.match(text, /write mode to apply changes without one\.$/);
       assertPassable(text);
@@ -616,7 +616,7 @@ describe('connection failures', () => {
     assert.equal(
       text,
       'Linear rejected the API key of the Linear connection, so the request was turned away. ' +
-        'Nothing was read. Do not retry: tell the user that an operator has to replace the key in ' +
+        'Nothing was read. Do not retry: tell the user that an administrator has to replace the key in ' +
         "the Linear connection's settings.",
     );
     assertPassable(text);

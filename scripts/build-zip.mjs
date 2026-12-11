@@ -20,7 +20,7 @@
  *
  *   - `@idaria/plugin-api` — a host-provided peer. Inlining it would fork the
  *     host's own types at runtime.
- *   - `zod` — also host-provided (the middleware ships zod 4, whose
+ *   - `zod` — also host-provided (the kernel ships zod 4, whose
  *     `z.toJSONSchema` builds the tools' input schemas in registerTools.ts).
  *     Inlining it would ship a second copy of what the host already has.
  *
@@ -64,7 +64,7 @@ if (!pkg.name || !pkg.version) {
 }
 
 // --- 3) version drift guard (runs first — cheapest failure) ----------------
-// The version lives in two files and the hub reads the MANIFEST, not
+// The version lives in two files and the idaria Hub reads the MANIFEST, not
 // package.json. When they disagree, the published artefact carries a different
 // version than the repository believes it cut, which is how a release becomes
 // unattributable to a commit.
@@ -76,7 +76,7 @@ if (!manifestVersion) {
 if (manifestVersion !== pkg.version) {
   throw new Error(
     `version drift: package.json says ${pkg.version}, manifest.yaml says ${manifestVersion}. ` +
-      'The hub reads the manifest — bump both.',
+      'The idaria Hub reads the manifest — bump both.',
   );
 }
 

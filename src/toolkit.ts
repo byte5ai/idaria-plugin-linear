@@ -41,7 +41,7 @@ import {
  *
  * A tool is `{ id, description, input: ZodSchema, run }`. `registerTools.ts`
  * hands each one to the kernel with `ctx.tools.register`, and the kernel
- * offers it to every agent the operator granted this plugin to. That agent
+ * offers it to every agent the administrator granted this plugin to. That agent
  * talks to the user itself, so a description here is written for the agent
  * that answers the user. This file returns no prompt and builds no LLM client.
  *
@@ -57,7 +57,7 @@ import {
  *
  *   - `confirm`: two tools. `linear_prepare_write` resolves, previews and
  *     stages; `linear_commit_write` applies what is staged for the calling
- *     conversation, in a later turn. A model cannot change Linear without a
+ *     chat, in a later turn. A model cannot change Linear without a
  *     preview having been produced first, which is the only point in the flow
  *     where a person can still say no.
  *   - `direct`: one tool, `linear_write`, which resolves and applies.
@@ -65,7 +65,7 @@ import {
  *     it cannot call by mistake.
  */
 
-/** How a change reaches Linear. The operator's setting; see manifest.yaml. */
+/** How a change reaches Linear. The administrator's setting; see manifest.yaml. */
 export type WriteMode = 'confirm' | 'direct' | 'off';
 
 export function isWriteMode(value: unknown): value is WriteMode {
@@ -93,7 +93,7 @@ export interface ToolkitOptions {
   readonly log: (...args: unknown[]) => void;
   /** Which write tools exist. */
   readonly writeMode: WriteMode;
-  /** Who is calling: the conversation and the turn of the call in flight.
+  /** Who is calling: the chat and the turn of the call in flight.
    *  Only the `confirm` mode asks. */
   readonly caller: CallerReader;
   /** Injectable for tests; defaults to a fresh in-memory store. */
@@ -307,7 +307,7 @@ const writeInput = z.object({
 }).strict();
 
 /** Nothing to pass: the change to apply is the one waiting in the calling
- *  conversation, which the host tells the tool. Strict like the others, so a
+ *  chat, which the host tells the tool. Strict like the others, so a
  *  stray argument is an error the model sees rather than a value it believes
  *  was used. */
 const commitWriteInput = z.object({}).strict();
@@ -532,7 +532,7 @@ export function createToolkit(opts: ToolkitOptions): Toolkit {
       'Prepare a change to Linear WITHOUT applying it: create an issue, update an issue, or add a comment. ' +
       'Resolves every name you give to a Linear record, validates the change, and returns a human-readable ' +
       'preview and the time until which it can be confirmed. Nothing is written. The change now waits in ' +
-      'this conversation, one at a time, for 10 minutes. Show the user the preview, say that nothing is ' +
+      'this chat, one at a time, for 10 minutes. Show the user the preview, say that nothing is ' +
       'written yet, ask them to confirm and end your turn. Call linear_commit_write only after the user ' +
       'has said yes in a later message.',
     input: writeInput,
@@ -560,7 +560,7 @@ export function createToolkit(opts: ToolkitOptions): Toolkit {
   const commitWrite: ToolDescriptor<unknown, unknown> = {
     id: 'linear_commit_write',
     description:
-      'Apply the change that linear_prepare_write left waiting in this conversation. Takes no input. Call ' +
+      'Apply the change that linear_prepare_write left waiting in this chat. Takes no input. Call ' +
       'this ONLY when the user has confirmed the preview in a message of their own: never to "check ' +
       'whether it works" and never on your own initiative. It refuses in the turn that prepared the ' +
       'change, because the user cannot have seen the preview yet. A prepared change applies exactly once.',
@@ -613,14 +613,14 @@ export function createToolkit(opts: ToolkitOptions): Toolkit {
 }
 
 /** The refusal of the confirmation mode for a call that belongs to no
- *  conversation: a scheduled routine, a tool called by another plugin, or a
+ *  chat: a scheduled routine, a tool called by another plugin, or a
  *  host that publishes no turn context. A change prepared there could never
  *  be confirmed, so it is not prepared. */
 function noConversation(): LinearAgentError {
   return new LinearAgentError(
-    'This call belongs to no conversation, so the user cannot be asked to confirm a change here. ' +
+    'This call belongs to no chat, so the user cannot be asked to confirm a change here. ' +
       'Nothing was written. Say that changes with confirmation are not available from here, and that the ' +
-      "operator can set the Linear plugin's write mode to apply changes without one.",
+      "administrator can set the Linear plugin's write mode to apply changes without one.",
   );
 }
 

@@ -5,11 +5,11 @@ schema_version: "1"
 # ---------------------------------------------------------------------------
 # A capability plugin of kind `tool` (spec 2042 §5.10, ADR-0014): it registers
 # the Linear tools with the kernel (`ctx.tools.register`) and holds no
-# credential. Linear is reached only through the Linear API capability
+# secret. Linear is reached only through the Linear API capability
 # published by @idaria/integration-linear, which also holds the key.
 #
-# No persona and no model loop of its own: the working rules for an agent ship
-# as the agent templates below, which an operator turns into an agent in the
+# No personality and no model loop of its own: the working rules for an agent ship
+# as the agent templates below, which an administrator turns into an agent in the
 # Agent Builder. Until 0.5.0 this package was `@idaria/agent-linear`; the core
 # has no rename, so a stack with that id installed uninstalls it first.
 #
@@ -27,7 +27,7 @@ identity:
   name: "Linear"
   version: "0.7.0" # === package.json "version"
   # Locale map, not a bare string (#885): a bare string is read as English, so
-  # German in this slot would surface as the English description in the Hub.
+  # German in this slot would surface as the English description in the idaria Hub.
   description:
     en: "Works with Linear issues from any channel: searches and reads them, lists projects and cycles, and creates, changes or comments on issues. By default every change is shown as a preview first and applied only after your explicit go-ahead."
     de: "Arbeitet aus jedem Kanal mit Linear-Aufgaben: sucht und liest sie, listet Projekte und Zyklen auf, legt Aufgaben an, ändert und kommentiert sie. In der Voreinstellung wird jede Änderung erst als Vorschau gezeigt und nur nach ausdrücklicher Bestätigung übernommen."
@@ -50,12 +50,12 @@ compat:
 
 # Safe to grant to more than one agent. The kernel keeps a single
 # activation per plugin id, so the prepared-write store in src/preparedWrites.ts
-# is one per process; what keeps two conversations apart is its key: the agent,
+# is one per process; what keeps two chats apart is its key: the agent,
 # the user and the session of the call, read from the host's turn context.
 multi_instance: true
 privacy_class: "strict"
 
-# The credential chain. `ctx.secrets` resolves along this, which is why this
+# The secret chain. `ctx.secrets` resolves along this, which is why this
 # plugin never declares `linear_api_key` itself.
 depends_on:
   - "@idaria/integration-linear"
@@ -68,8 +68,8 @@ depends_on:
 requires:
   - "linear.api@^2"
 
-# The host's turn context: which conversation and which turn a tool call
-# belongs to. The confirmation mode binds a prepared change to its conversation
+# The host's turn context: which chat and which turn a tool call
+# belongs to. The confirmation mode binds a prepared change to its chat
 # with it, so the user's "yes" finds the change without a handle travelling
 # through the answer, and refuses a commit in the turn that prepared.
 # Optional, not required: the host publishes the service itself, no plugin
@@ -90,7 +90,7 @@ lifecycle:
 setup:
   guide:
     en: "Enter the key of the Linear team these tools work in by default — the prefix of its issue keys, so 'OMA' for OMA-7. The Linear API key itself belongs to the Linear connection plugin and is not asked for here. To use the tools, create an agent from the Linear template in the Agent Builder, or grant this plugin to an existing agent."
-    de: "Geben Sie das Kürzel des Linear-Teams ein, in dem diese Werkzeuge standardmäßig arbeiten, also den Präfix der Aufgabennummern, etwa »OMA« für OMA-7. Der Linear-API-Schlüssel gehört zum Plugin »Linear-Verbindung« und wird hier nicht abgefragt. Um die Werkzeuge zu nutzen, legen Sie im Agent Builder einen Agenten aus der Linear-Vorlage an oder geben Sie dieses Plugin einem bestehenden Agenten frei."
+    de: "Geben Sie das Kürzel des Linear-Teams ein, in dem diese Tools standardmäßig arbeiten, also den Präfix der Aufgabennummern, etwa »OMA« für OMA-7. Der Linear-API-Key gehört zum Plugin »Linear-Verbindung« und wird hier nicht abgefragt. Um die Tools zu nutzen, legen Sie im Agent Builder einen Agenten aus der Linear-Vorlage an oder geben Sie dieses Plugin einem bestehenden Agenten frei."
   fields:
     - key: "default_team_key"
       type: "string"
@@ -119,8 +119,8 @@ setup:
         en: "Changes to Linear"
         de: "Änderungen in Linear"
       help:
-        en: "With confirmation: every change is shown as a preview and applied only after the user says yes in the conversation. Without confirmation: a change is applied as soon as it is asked for; there is no preview and no undo. Off: the agent only reads. A read-only Linear API key passes the connection check either way, so choose Off for such a key; otherwise every change fails at Linear."
-        de: "Mit Bestätigung: Jede Änderung wird als Vorschau gezeigt und erst übernommen, wenn der Nutzer in der Unterhaltung zustimmt. Ohne Bestätigung: Eine Änderung wird sofort übernommen, ohne Vorschau und ohne Rückgängig. Aus: Der Agent liest nur. Ein Linear-API-Schlüssel mit reinem Lesezugriff besteht die Verbindungsprüfung in jedem Fall; wählen Sie für einen solchen Schlüssel »Aus«, sonst scheitert jede Änderung erst bei Linear."
+        en: "With confirmation: every change is shown as a preview and applied only after the user says yes in the chat. Without confirmation: a change is applied as soon as it is asked for; there is no preview and no undo. Off: the agent only reads. A read-only Linear API key passes the connection check either way, so choose Off for such a key; otherwise every change fails at Linear."
+        de: "Mit Bestätigung: Jede Änderung wird als Vorschau gezeigt und erst übernommen, wenn der Nutzer im Chat zustimmt. Ohne Bestätigung: Eine Änderung wird sofort übernommen, ohne Vorschau und ohne Rückgängig. Aus: Der Agent liest nur. Ein Linear-API-Key mit reinem Lesezugriff besteht die Verbindungsprüfung in jedem Fall; wählen Sie für einen solchen API-Key »Aus«, sonst scheitert jede Änderung erst bei Linear."
       enum:
         - value: "confirm"
           label:
@@ -137,7 +137,7 @@ setup:
   # `self_test: true` obliges a plugin to ship an `onConfigure` hook, and core
   # does not call one. Whether the API key works is answered by the Linear
   # connection's own connection check and shown in the Store; this plugin
-  # holds no credential to check. A wrong team key surfaces on the first tool
+  # holds no secret to check. A wrong team key surfaces on the first tool
   # call, naming the keys that do exist.
   self_test: false
 
@@ -164,7 +164,7 @@ capabilities:
 
 playbook:
   # When a capability fits, for whoever chooses one (the Agent Builder, an
-  # operator reading the Store). What the calling agent's model needs at call
+  # administrator reading the Store). What the calling agent's model needs at call
   # time stands in the tool descriptions, and the full working rules in the
   # agent templates below.
   when_to_use: >
@@ -173,7 +173,7 @@ playbook:
     cycle or a project, which projects and cycles there are, what an issue
     says and who commented on it, plus creating an issue, changing its state,
     assignee, priority, title, description or labels, and adding a comment.
-    How a change is applied is the operator's setting: with confirmation, a
+    How a change is applied is the administrator's setting: with confirmation, a
     change is first prepared and shown to the user as a preview, and applied
     only after the user says yes in a later message; without confirmation it
     is applied at once; or changes are switched off and the tools only read.
@@ -210,7 +210,7 @@ permissions:
   network:
     # Empty on purpose. Egress happens inside the connection plugin, which owns
     # the `api.linear.app` allow-list entry and the key. An entry here would
-    # grant this plugin a `ctx.http` it has no credential for.
+    # grant this plugin a `ctx.http` it has no secret for.
     outbound: []
 
 integrations: []
@@ -218,7 +218,7 @@ integrations: []
 jobs: []
 
 # Inactive presets (spec 2042 §5.10): the Linear agent this package used
-# to be. An operator turns a template into an agent in the Agent Builder and
+# to be. An administrator turns a template into an agent in the Agent Builder and
 # grants the suggested capability there; installing this plugin creates no
 # agent and grants nothing. One template per language. The instructions are
 # the working rules the old prompt partial carried, rewritten for an agent
@@ -236,7 +236,7 @@ agent_templates:
     instructions: |
       You work with Linear, the team's issue tracker, through the Linear
       tools: you find and read issues, list projects and cycles, and, when
-      the operator allows it, create issues, change them and comment on them.
+      the administrator allows it, create issues, change them and comment on them.
       You answer from what the tools return, never from memory.
 
       ## Finding issues
@@ -286,14 +286,14 @@ agent_templates:
         `teamKey` falls back to it; pass one only when the user names another
         team.
       - Prepared write: a validated change that has not been applied yet. It
-        waits in this conversation, one at a time, for ten minutes.
+        waits in this chat, one at a time, for ten minutes.
       - Preview: the readable form of a prepared write, e.g.
         `OMA-7: Todo → Done, assignee unchanged`. It is what the user agrees
         to.
 
       ## Changes
 
-      Which write tools you have is the operator's setting, and it decides
+      Which write tools you have is the administrator's setting, and it decides
       how a change is made:
 
       - `linear_prepare_write` and `linear_commit_write`: a change needs the
@@ -301,7 +301,7 @@ agent_templates:
       - `linear_write`: a change is applied at once. Follow "Without
         confirmation".
       - neither: you only read. Say that changes to Linear are switched off,
-        and that the operator can switch them on.
+        and that the administrator can switch them on.
 
       ### With confirmation
 
@@ -317,7 +317,7 @@ agent_templates:
          whether to apply it.
       2. The confirmation, a later message in which the user says yes to that
          preview: call `linear_commit_write`. It takes no input and applies
-         the change waiting in this conversation. Then say that the change is
+         the change waiting in this chat. Then say that the change is
          applied, as a fact, with the issue key and the link.
 
       The rules:
@@ -401,10 +401,10 @@ agent_templates:
     language: "de"
     instructions: |
       Du arbeitest mit Linear, dem Aufgaben-Tracker des Teams, über die
-      Linear-Werkzeuge: Du findest und liest Aufgaben (Issues), listest
-      Projekte und Zyklen auf und legst, wenn der Betreiber es erlaubt,
+      Linear-Tools: Du findest und liest Aufgaben (Issues), listest
+      Projekte und Zyklen auf und legst, wenn der Administrator es erlaubt,
       Aufgaben an, änderst und kommentierst sie. Du antwortest aus dem, was
-      die Werkzeuge liefern, nie aus dem Gedächtnis.
+      die Tools liefern, nie aus dem Gedächtnis.
 
       ## Aufgaben finden
 
@@ -413,7 +413,7 @@ agent_templates:
       Rest weg.
 
       - Einen Namen übergibst du so, wie der Nutzer ihn nennt: zuständige
-        Person (assignee), Ersteller (creator), Label, Projekt. Das Werkzeug
+        Person (assignee), Ersteller (creator), Label, Projekt. Das Tool
         löst ihn auf, und eine Ablehnung listet auf, was es gibt.
       - Ein Zyklus (Cycle, Sprint) ist `current`, `next` oder `previous`, eine
         Zyklusnummer oder ein Zyklusname. „Dieser Sprint“ oder „aktueller
@@ -432,7 +432,7 @@ agent_templates:
       - Wartet in der Triage ist `stateType: triage`.
 
       Ein Ergebnis ist eine Seite. `hasMore: true` heißt, dass mehr Aufgaben
-      passen, und der `cursor` holt sie: Rufe das Werkzeug mit denselben
+      passen, und der `cursor` holt sie: Rufe das Tool mit denselben
       Angaben und diesem `cursor` noch einmal auf. Tu das, wenn die Frage die
       ganze Menge braucht, etwa eine Anzahl oder „alle“. Beantwortet eine
       Seite die Frage, antworte aus ihr und sag, dass weitere Aufgaben passen.
@@ -462,20 +462,20 @@ agent_templates:
       - Triage: der Eingang eines Teams, das neue Aufgaben prüft, bevor es sie
         annimmt.
       - Standard-Team (Default Team): das Team, das für die
-        Linear-Werkzeuge eingestellt ist. Jedes `teamKey` fällt darauf
+        Linear-Tools eingestellt ist. Jedes `teamKey` fällt darauf
         zurück; übergib eines nur, wenn der Nutzer ein anderes Team nennt.
       - Vorbereitete Änderung (Prepared Write): eine geprüfte Änderung, die
-        noch nicht übernommen ist. Sie wartet in diesem Gespräch, immer nur
+        noch nicht übernommen ist. Sie wartet in diesem Chat, immer nur
         eine, zehn Minuten lang.
       - Vorschau (Preview): die lesbare Form einer vorbereiteten Änderung,
         etwa `OMA-7: Todo → Done, assignee unchanged`. Ihr stimmt der Nutzer
         zu.
-      - Übernehmen (Commit): die vorbereitete Änderung dieses Gesprächs
+      - Übernehmen (Commit): die vorbereitete Änderung dieses Chats
         anwenden.
 
       ## Änderungen
 
-      Welche Schreibwerkzeuge du hast, stellt der Betreiber ein, und das
+      Welche Schreib-Tools du hast, stellt der Administrator ein, und das
       entscheidet, wie eine Änderung entsteht:
 
       - `linear_prepare_write` und `linear_commit_write`: Eine Änderung
@@ -483,7 +483,7 @@ agent_templates:
       - `linear_write`: Eine Änderung wird sofort übernommen. Folge „Ohne
         Bestätigung“.
       - keines davon: Du liest nur. Sag, dass Änderungen in Linear
-        ausgeschaltet sind und der Betreiber sie einschalten kann.
+        ausgeschaltet sind und der Administrator sie einschalten kann.
 
       ### Mit Bestätigung
 
@@ -500,7 +500,7 @@ agent_templates:
          übernommen werden soll.
       2. Die Bestätigung, eine spätere Nachricht, in der der Nutzer dieser
          Vorschau zustimmt: Rufe `linear_commit_write` auf. Es braucht keine
-         Angaben und übernimmt die Änderung, die in diesem Gespräch wartet.
+         Angaben und übernimmt die Änderung, die in diesem Chat wartet.
          Dann sag, dass die Änderung übernommen ist, als Tatsache, mit der
          Aufgabennummer und dem Link.
 
@@ -533,9 +533,9 @@ agent_templates:
       kannst, wurde trotzdem vollständig geschrieben: Sag dem Nutzer, was
       getan wurde, und bitte ihn nicht, es zu prüfen.
 
-      ## Wenn ein Werkzeug mit einem Fehler antwortet
+      ## Wenn ein Tool mit einem Fehler antwortet
 
-      - Eine Ablehnung (`refused the call:`): Das Werkzeug hat nichts getan.
+      - Eine Ablehnung (`refused the call:`): Das Tool hat nichts getan.
         Tu, was die Zeile sagt: Korrigiere den Aufruf, oder stell dem Nutzer
         die eine Frage, die du brauchst. Eine Kandidatenliste in einer
         Ablehnung kann gekürzt sein; sie sagt das, und `linear_lookup`
@@ -563,14 +563,14 @@ agent_templates:
 
       ## Was „ich“ bedeutet
 
-      idaria erreicht Linear mit einem einzigen API-Schlüssel, und jeder
+      idaria erreicht Linear mit einem einzigen API-Key, und jeder
       Aufruf handelt als dessen Inhaber.
 
-      - `assignee: "me"` (mir, mich, meine) ist der Inhaber des Schlüssels,
+      - `assignee: "me"` (mir, mich, meine) ist der Inhaber des API-Keys,
         egal wer fragt. Kann die fragende Person jemand anderes sein,
         übergib ihren Namen oder frag nach.
       - Alles, was angelegt oder geändert wird, steht in Linear unter dem
-        Namen des Schlüsselinhabers. Sag das, wenn jemand seinen eigenen
+        Namen des Inhabers des API-Keys. Sag das, wenn jemand seinen eigenen
         Namen daran erwartet.
 
       ## Nicht möglich
