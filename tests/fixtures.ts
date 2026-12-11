@@ -388,16 +388,16 @@ export function createLog(): { log: (...args: unknown[]) => void; lines: unknown
 export interface Turns {
   readonly caller: CallerReader;
   next(): void;
-  switchTo(conversation: string): void;
+  switchTo(chat: string): void;
   leave(): void;
 }
 
 /** The chat a fresh {@link createTurns} starts in. */
-export const CONVERSATION = 'conversation-1';
+export const CHAT = 'chat-1';
 
 export function createTurns(): Turns {
   let count = 1;
-  let now: Caller | undefined = { conversation: CONVERSATION, turn: 'turn-1' };
+  let now: Caller | undefined = { chat: CHAT, turn: 'turn-1' };
   const nextTurn = (): string => {
     count += 1;
     return `turn-${String(count)}`;
@@ -405,10 +405,10 @@ export function createTurns(): Turns {
   return {
     caller: () => now,
     next() {
-      if (now !== undefined) now = { conversation: now.conversation, turn: nextTurn() };
+      if (now !== undefined) now = { chat: now.chat, turn: nextTurn() };
     },
-    switchTo(conversation) {
-      now = { conversation, turn: nextTurn() };
+    switchTo(chat) {
+      now = { chat, turn: nextTurn() };
     },
     leave() {
       now = undefined;

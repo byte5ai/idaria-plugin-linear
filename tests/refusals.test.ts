@@ -15,7 +15,7 @@ import { LinearLookupError, listOf } from '../src/lookup.js';
 import { createPreparedWriteStore, PreparedWriteError } from '../src/preparedWrites.js';
 import { createToolkit, type ToolDescriptor, type Toolkit } from '../src/toolkit.js';
 import {
-  CONVERSATION,
+  CHAT,
   createLog,
   createMockLinear,
   createTurns,
@@ -317,7 +317,7 @@ describe('refusals reach the model as readable text', () => {
         'has confirmed it in a later message.',
     );
     assert.deepEqual(mock.mutations(), []);
-    assert.ok(store.peek(CONVERSATION), 'the change must still wait for the next turn');
+    assert.ok(store.peek(CHAT), 'the change must still wait for the next turn');
   });
 
   it('a second change in one turn names the one already waiting', async () => {
@@ -602,7 +602,7 @@ describe('connection failures', () => {
     assert.match(text, /prepare the change again later and ask for a new confirmation\.$/);
     assertPassable(text);
 
-    assert.equal(store.peek(CONVERSATION), undefined);
+    assert.equal(store.peek(CHAT), undefined);
     assert.match(await refusal(toolkit, 'linear_commit_write', {}), /^No change is waiting/);
   });
 
@@ -634,7 +634,7 @@ describe('connection failures', () => {
     const text = await refusal(toolkit, 'linear_commit_write', {});
     assert.match(text, /^Linear rejected the API key.*Nothing was written, and the prepared change is used up\. Do not retry/);
     assert.ok(!text.includes('Authentication required'));
-    assert.equal(store.peek(CONVERSATION), undefined);
+    assert.equal(store.peek(CHAT), undefined);
   });
 
   it('only a rate limit and a rejected key are turned into a refusal', () => {

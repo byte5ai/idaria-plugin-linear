@@ -139,7 +139,7 @@ export interface PreparedWriteStore {
   take(caller: Caller): PreparedWriteEntry;
   /** Read without consuming. For tests and diagnostics: the commit path must
    *  use {@link take}, or two concurrent commits could both see the entry. */
-  peek(conversation: string): PreparedWriteEntry | undefined;
+  peek(chat: string): PreparedWriteEntry | undefined;
   /** Drop every entry that expired more than {@link EXPIRED_WRITE_KEPT_MS}
    *  ago. Returns how many went. */
   sweep(): number;
@@ -181,9 +181,9 @@ export function createPreparedWriteStore(
   function sweep(): number {
     const t = now();
     let dropped = 0;
-    for (const [conversation, entry] of entries) {
+    for (const [chat, entry] of entries) {
       if (entry.expiresAt + expiredKeptMs <= t) {
-        entries.delete(conversation);
+        entries.delete(chat);
         dropped += 1;
       }
     }
@@ -194,7 +194,7 @@ export function createPreparedWriteStore(
     stage(caller, write, preview) {
       sweep();
       // An expired entry waits for nobody: it may be replaced in any turn.
-      const waiting = entries.get(caller.conversation);
+      const waiting = entries.get(caller.chat);
       if (waiting !== undefined && waiting.expiresAt > now() && waiting.preparedInTurn === caller.turn) {
         throw new PreparedWriteError(
           `A change is already waiting for the user's confirmation ('${quoted(waiting.preview, MAX_PENDING_PREVIEW_CHARS)}'). ` +
@@ -208,12 +208,12 @@ export function createPreparedWriteStore(
         expiresAt: now() + ttlMs,
         preparedInTurn: caller.turn,
       };
-      entries.set(caller.conversation, entry);
+      entries.set(caller.chat, entry);
       return entry;
     },
 
     take(caller) {
-      const entry = entries.get(caller.conversation);
+      const entry = entries.get(caller.chat);
       if (!entry) {
         throw new PreparedWriteError(
           'No change is waiting for confirmation in this chat: none was prepared, it was ' +
@@ -224,7 +224,7 @@ export function createPreparedWriteStore(
       }
       const t = now();
       if (entry.expiresAt <= t) {
-        entries.delete(caller.conversation);
+        entries.delete(caller.chat);
         throw new PreparedWriteError(
           `The prepared change expired ${age(t - entry.expiresAt)} ago ` +
             `(previews are valid for ${String(Math.round(ttlMs / 60000))} minutes). Nothing was written. ` +
@@ -242,12 +242,12 @@ export function createPreparedWriteStore(
       }
       // Removed before it is returned, so the entry is gone whatever the
       // caller does with it next.
-      entries.delete(caller.conversation);
+      entries.delete(caller.chat);
       return entry;
     },
 
-    peek(conversation) {
-      const entry = entries.get(conversation);
+    peek(chat) {
+      const entry = entries.get(chat);
       if (!entry) return undefined;
       return entry.expiresAt <= now() ? undefined : entry;
     },

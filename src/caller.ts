@@ -33,7 +33,7 @@ interface TurnSnapshot {
 
 export interface Caller {
   /** Opaque key of the chat. Compared, never shown. */
-  readonly conversation: string;
+  readonly chat: string;
   /** Id of the turn the call is made in. A new one for every user message. */
   readonly turn: string;
 }
@@ -69,7 +69,7 @@ export function createCallerReader(service: TurnContextService | undefined): Cal
     const session = text(snapshot?.sessionScope);
     if (turn === undefined || session === undefined || session === turn) return undefined;
     return {
-      conversation: JSON.stringify([
+      chat: JSON.stringify([
         text(snapshot?.agentSlug) ?? null,
         text(snapshot?.userId) ?? null,
         session,

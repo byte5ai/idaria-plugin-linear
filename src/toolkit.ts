@@ -540,7 +540,7 @@ export function createToolkit(opts: ToolkitOptions): Toolkit {
       const input = parseInput(writeInput, raw);
       validateWriteInput(input);
       const caller = opts.caller();
-      if (caller === undefined) throw noConversation();
+      if (caller === undefined) throw noChat();
       log('linear_prepare_write', { kind: input.kind, issueKey: input.issueKey });
 
       const write = await resolveWrite(input, client, lookups);
@@ -568,7 +568,7 @@ export function createToolkit(opts: ToolkitOptions): Toolkit {
     async run(raw) {
       parseInput(commitWriteInput, raw);
       const caller = opts.caller();
-      if (caller === undefined) throw noConversation();
+      if (caller === undefined) throw noChat();
       // Take before applying: the entry is gone whatever happens next, so a
       // retried or racing commit cannot apply the same change twice. The cost
       // is that a commit which fails upstream needs a fresh preview, which is
@@ -616,7 +616,7 @@ export function createToolkit(opts: ToolkitOptions): Toolkit {
  *  chat: a scheduled routine, a tool called by another plugin, or a
  *  host that publishes no turn context. A change prepared there could never
  *  be confirmed, so it is not prepared. */
-function noConversation(): LinearAgentError {
+function noChat(): LinearAgentError {
   return new LinearAgentError(
     'This call belongs to no chat, so the user cannot be asked to confirm a change here. ' +
       'Nothing was written. Say that changes with confirmation are not available from here, and that the ' +

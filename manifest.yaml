@@ -25,7 +25,7 @@ identity:
   # The bucket every tool of this plugin is filed under (`ctx.domain`).
   domain: "linear"
   name: "Linear"
-  version: "0.7.0" # === package.json "version"
+  version: "0.8.0" # === package.json "version"
   # Locale map, not a bare string (#885): a bare string is read as English, so
   # German in this slot would surface as the English description in the idaria Hub.
   description:
@@ -44,8 +44,9 @@ identity:
 # `capabilities[].side_effects`. An older one would read this package as an
 # agent plugin without a prompt.
 compat:
-  # Lower bound = exact @idaria/plugin-api devDependency (ADR 0405 §8); 1.120.0 is the first version on npm.
-  core: ">=1.120.0 <2.0"
+  # Lower bound = exact @idaria/plugin-api devDependency (ADR 0405 §8); 2.0.0 is the kernel with the
+  # code names of the glossary (byte5ai/idaria#2978). (Previous floor 1.120.0: the first version on npm.)
+  core: ">=2.0.0 <3.0"
   node: ">=20"
 
 # Safe to grant to more than one agent. The kernel keeps a single

@@ -159,7 +159,7 @@ describe('manifest.yaml <-> code', () => {
   });
 
   it('asks for hosts from the SDK version it builds against (ADR 0405)', () => {
-    assert.equal(scalar('core'), '>=1.120.0 <2.0');
+    assert.equal(scalar('core'), '>=2.0.0 <3.0');
   });
 
   it('declares the effect of every tool the code has, and of no other', () => {
@@ -182,7 +182,7 @@ describe('manifest.yaml <-> code', () => {
 
   it('ships no personality, no prompt partial and no model settings', () => {
     // The host refuses a package with a personality of its own (422
-    // package.persona_declared); a capability has no model loop to configure.
+    // package.identity_declared); a capability has no model loop to configure.
     for (const key of ['skills', 'llm', 'persona', 'speaker', 'personality', 'system_prompt']) {
       assert.ok(!new RegExp(`^${key}:`, 'm').test(manifest), `top-level '${key}:' must not be declared`);
     }

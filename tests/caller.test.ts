@@ -27,7 +27,7 @@ describe('createCallerReader', () => {
     const caller = createCallerReader(service(TURN))();
     assert.ok(caller);
     assert.equal(caller.turn, 'turn-1');
-    assert.equal(caller.conversation, '["fallback","user-7","chat-42"]');
+    assert.equal(caller.chat, '["fallback","user-7","chat-42"]');
   });
 
   it('asks the host again for every call', () => {
@@ -41,7 +41,7 @@ describe('createCallerReader', () => {
   it('keeps the chat the same from one turn to the next', () => {
     const first = createCallerReader(service(TURN))();
     const second = createCallerReader(service({ ...TURN, turnId: 'turn-2' }))();
-    assert.equal(first?.conversation, second?.conversation);
+    assert.equal(first?.chat, second?.chat);
     assert.notEqual(first?.turn, second?.turn);
   });
 
@@ -52,24 +52,24 @@ describe('createCallerReader', () => {
     const b = createCallerReader(
       service({ ...TURN, sessionScope: 'http-default', userId: 'user-8' }),
     )();
-    assert.notEqual(a?.conversation, b?.conversation);
+    assert.notEqual(a?.chat, b?.chat);
   });
 
   it('tells apart two agents serving the same user and session', () => {
     const a = createCallerReader(service(TURN))();
     const b = createCallerReader(service({ ...TURN, agentSlug: 'support' }))();
-    assert.notEqual(a?.conversation, b?.conversation);
+    assert.notEqual(a?.chat, b?.chat);
   });
 
   it('cannot be made to collide by a separator inside a value', () => {
     const a = createCallerReader(service({ ...TURN, userId: 'u","x', sessionScope: 's' }))();
     const b = createCallerReader(service({ ...TURN, userId: 'u', sessionScope: 'x","s' }))();
-    assert.notEqual(a?.conversation, b?.conversation);
+    assert.notEqual(a?.chat, b?.chat);
   });
 
   it('still names a chat when the host knows no user or agent', () => {
     const caller = createCallerReader(service({ turnId: 'turn-1', sessionScope: 'chat-42' }))();
-    assert.equal(caller?.conversation, '[null,null,"chat-42"]');
+    assert.equal(caller?.chat, '[null,null,"chat-42"]');
   });
 
   for (const [why, value] of [

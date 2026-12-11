@@ -27,9 +27,9 @@ const WRITE: PreparedWrite = {
   body: 'On staging now.',
 };
 
-const TURN_1: Caller = { conversation: 'a', turn: 'turn-1' };
-const TURN_2: Caller = { conversation: 'a', turn: 'turn-2' };
-const ELSEWHERE: Caller = { conversation: 'b', turn: 'turn-9' };
+const TURN_1: Caller = { chat: 'a', turn: 'turn-1' };
+const TURN_2: Caller = { chat: 'a', turn: 'turn-2' };
+const ELSEWHERE: Caller = { chat: 'b', turn: 'turn-9' };
 
 function fixedClock(start = 1_000_000): { now: () => number; advance: (ms: number) => void } {
   let t = start;
