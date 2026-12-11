@@ -378,12 +378,12 @@ export function createLog(): { log: (...args: unknown[]) => void; lines: unknown
 }
 
 /**
- * A conversation whose turns the test advances by hand.
+ * A chat whose turns the test advances by hand.
  *
- * The write gate asks the host which conversation and which turn a tool call
+ * The write gate asks the host which chat and which turn a tool call
  * belongs to. In a test that answer is this object: `next()` is the user
  * sending another message, `switchTo()` a call arriving from somewhere else,
- * `leave()` a call that belongs to no conversation at all.
+ * `leave()` a call that belongs to no chat at all.
  */
 export interface Turns {
   readonly caller: CallerReader;
@@ -392,7 +392,7 @@ export interface Turns {
   leave(): void;
 }
 
-/** The conversation a fresh {@link createTurns} starts in. */
+/** The chat a fresh {@link createTurns} starts in. */
 export const CONVERSATION = 'conversation-1';
 
 export function createTurns(): Turns {

@@ -4,13 +4,13 @@ The **Linear tools**: a capability plugin (`kind: tool`) that gives an agent
 the Linear tools. With them an agent can search and read Linear issues, and
 create, change or comment on them, from any channel. By default every change is
 shown as a preview first and applied only after the user confirms it; the
-operator can switch the confirmation off, or switch changes off altogether.
+administrator can switch the confirmation off, or switch changes off altogether.
 
-The plugin has no persona and no model of its own. It ships two **agent
-templates** (English and German), from which an operator creates a Linear
+The plugin has no personality and no model of its own. It ships two **agent
+templates** (English and German), from which an administrator creates a Linear
 agent in the Agent Builder.
 
-It holds no credential. Linear is reached through the **Linear API capability**
+It holds no secret. Linear is reached through the **Linear API capability**
 (`linear.api@2`) published by [`@idaria/integration-linear`](https://github.com/byte5ai/idaria-integration-linear),
 which owns the personal API key and the `api.linear.app` egress allow-list. The
 client contract is that package's `INTEGRATION.md`; read it before changing
@@ -45,7 +45,7 @@ plan is enough. The key goes into the connection, not into this plugin.
 
    | Value | What the agent does |
    |---|---|
-   | `confirm` — "Mit Bestätigung (empfohlen)", the default | Shows every change as a preview and applies it only after the user says yes in the conversation. |
+   | `confirm` — "Mit Bestätigung (empfohlen)", the default | Shows every change as a preview and applies it only after the user says yes in the chat. |
    | `direct` — "Ohne Bestätigung" | Applies a change as soon as it is asked for. No preview, no undo. |
    | `off` — "Aus (nur lesen)" | Reads only. The write tools are not offered to the model at all. |
 
@@ -92,12 +92,12 @@ English. Name the team when it is not the default one. For example:
 
 With confirmation on, a change comes back as a preview with the time until
 which it can be confirmed, and nothing is written yet. A plain "Ja" in the
-same conversation applies it; the answer names the issue key. A different
+same chat applies it; the answer names the issue key. A different
 wording ("nein, schreib stattdessen …") replaces the preview. A preview is
 valid for ten minutes; a yes after that is told the preview expired, and the
 agent prepares it again for a new yes. Several changes asked for at once are
 confirmed one after the other. The yes has to reach the same agent in the same
-conversation: a preview is bound to both.
+chat: a preview is bound to both.
 
 Everything written appears in Linear under the owner of the API key, not
 under the person who asked.
@@ -123,7 +123,7 @@ under the person who asked.
   no archive; closing an issue is a move to a completed or canceled state.
 - **"No" does not discard a preview.** It stays confirmable until it expires
   or is replaced — see the write gate below.
-- **No confirmation outside a conversation.** A scheduled routine or a call
+- **No confirmation outside a chat.** A scheduled routine or a call
   from another plugin cannot confirm a change; there only reading and the
   `direct` mode work.
 
@@ -141,8 +141,8 @@ under the person who asked.
 | "Linear is rate-limiting this API key …" | The key's request budget is spent. | Wait until the reset time named in the answer. |
 | "No projects", "no current cycle", nothing in triage. | The team does not use projects or cycles, or triage is off (Linear → team settings). | Nothing to fix in idaria. |
 | "No team with key …", listing other keys. | **Standard-Teamkürzel** is wrong, or the request named an unknown team. | Correct the setting on the plugin's page. |
-| Changes are refused with "This call belongs to no conversation …". | The call came from a routine or another plugin, where nobody can confirm. | Ask in a chat, or use the `direct` mode for automated changes. |
-| An answer mentions a preview from another chat. | The host adds matching turns from the same user's other chats to the context. A preview stays bound to the conversation that made it and cannot be confirmed elsewhere. | Nothing to fix; confirm in the chat that showed the preview. |
+| Changes are refused with "This call belongs to no chat …". | The call came from a routine or another plugin, where nobody can confirm. | Ask in a chat, or use the `direct` mode for automated changes. |
+| An answer mentions a preview from another chat. | The host adds matching turns from the same user's other chats to the context. A preview stays bound to the chat that made it and cannot be confirmed elsewhere. | Nothing to fix; confirm in the chat that showed the preview. |
 
 ## The tools
 
@@ -152,7 +152,7 @@ under the person who asked.
 | `linear_get_issue` | all | One issue by key, with its description and most recent comments. |
 | `linear_lookup` | all | Teams, workflow states, workspace members, labels, projects or cycles — the records a search or a write refers to by name. Marks the current cycle. |
 | `linear_prepare_write` | `confirm` | Validates and stages a change, returns a preview and its expiry. **Writes nothing.** |
-| `linear_commit_write` | `confirm` | Applies the change staged in the calling conversation. **Writes.** |
+| `linear_commit_write` | `confirm` | Applies the change staged in the calling chat. **Writes.** |
 | `linear_write` | `direct` | Validates a change and applies it at once. **Writes.** |
 
 The manifest declares each tool's effect (`capabilities[].side_effects`): the
@@ -203,16 +203,16 @@ resolves like one on the first. What it lists is cut at 250 records, with
 
 Core does not enforce a two-phase confirm for any tool kind, so in the
 `confirm` mode the gate lives in this plugin. It spans two turns of the
-conversation: one that shows the preview, one that brings the user's yes.
+chat: one that shows the preview, one that brings the user's yes.
 
 1. `linear_prepare_write` resolves every name to a Linear record, validates the
-   change, renders a preview and stages it for the calling conversation.
+   change, renders a preview and stages it for the calling chat.
    Nothing in Linear changes. The result is `{ preview, expiresAt }`.
 2. The agent shows the user the preview, says that nothing is written yet,
    asks, and ends its turn.
 3. The user confirms in a later message. The agent calls
    `linear_commit_write`, which takes no input: it applies the change staged
-   for the calling conversation, removing it from the store first.
+   for the calling chat, removing it from the store first.
 
 ### Who is calling
 
@@ -221,10 +221,10 @@ to step 1 is the host's **turn context**, a service
 published as the capability `turnContext@1` (`optional_requires:` in the
 manifest, read in `src/caller.ts`). For the call in flight it names the agent,
 the user, the session and the turn. The first three together are the
-conversation a prepared write is staged under; the turn is what tells a commit
+chat a prepared write is staged under; the turn is what tells a commit
 made after the user answered from one made before.
 
-That is why no handle travels with the conversation. A token the model had to
+That is why no handle travels with the chat. A token the model had to
 carry from the preview to the commit would pass a privacy filter that masks
 strings in tool results, and a turn boundary that keeps only the answer text;
 either could lose it.
@@ -234,13 +234,13 @@ Properties this buys, and where they are enforced (`src/preparedWrites.ts`):
 - **A staged write is inert.** The store holds descriptors, not requests. A
   test asserts that a full round of prepare calls reaches none of
   `createIssue`, `updateIssue` or `addComment`.
-- **It belongs to its conversation.** A commit from another conversation,
+- **It belongs to its chat.** A commit from another chat,
   another user or another agent finds nothing.
 - **Not in the turn that prepared.** `take()` refuses a commit whose turn is
   the one that staged the write, and leaves the write where it is. The tool
   description says the same, but this half does not depend on the model
   following it.
-- **One per conversation.** A second prepare in the same turn is refused: of
+- **One per chat.** A second prepare in the same turn is refused: of
   two previews made in one turn, nobody could say which one the user saw. A
   prepare in a later turn replaces the earlier one. Several changes asked for
   at once are therefore confirmed one after the other; for bulk work the
@@ -258,8 +258,8 @@ Properties this buys, and where they are enforced (`src/preparedWrites.ts`):
 
 **"No" does not discard a prepared change.** When the user declines, the
 agent answers without calling a tool, so the change stays staged. It ends in one of three ways: it expires after ten minutes, a
-newer prepare in the same conversation replaces it, or it is committed. Until
-then a later yes in the same conversation could still apply it — the preview
+newer prepare in the same chat replaces it, or it is committed. Until
+then a later yes in the same chat could still apply it — the preview
 the user declined.
 
 What the gate does **not** decide is whether the user said yes. That is the
@@ -271,9 +271,9 @@ manifest).
 
 ### Where a change cannot be confirmed
 
-A call that belongs to no conversation gets a refusal instead of a preview
+A call that belongs to no chat gets a refusal instead of a preview
 nobody could confirm: a scheduled routine, a tool called by another plugin, a
-channel that names no conversation, or a host that does not publish the turn
+channel that names no chat, or a host that does not publish the turn
 context (the activation log says so). Reading works everywhere, and so does the
 `direct` mode.
 
@@ -304,10 +304,10 @@ manifest.yaml            identity, depends_on + requires, setup fields, tool eff
 src/plugin.ts            activate(ctx) -> { close }; reads the write mode, registers the tools
 src/registerTools.ts     tool -> NativeToolSpec (JSON schema via z.toJSONSchema) + handler
 src/toolkit.ts           the tools: schemas, input check, resolve and apply
-src/caller.ts            which conversation and turn a call belongs to
+src/caller.ts            which chat and turn a call belongs to
 src/lookup.ts            name -> id, with a 5-minute cache and no guessing
 src/preview.ts           descriptor -> the sentence a person says yes to
-src/preparedWrites.ts    the store of the confirm mode: one per conversation, take-once, expiry
+src/preparedWrites.ts    the store of the confirm mode: one per chat, take-once, expiry
 src/errors.ts            LinearAgentError: refusals, the errors the host passes on to the model
 ```
 
@@ -353,11 +353,11 @@ input schemas.
 - **`self_test: false`, and no connection check of its own.** Whether the API
   key works is the Linear connection's answer: it exports the check core runs
   after every activation and shows in the Store. This plugin holds no
-  credential to check. (`self_test: true` would oblige it to ship an
+  secret to check. (`self_test: true` would oblige it to ship an
   `onConfigure` hook, which core does not call.)
 - **One setup field for the write mode, not two switches.** "Changes on or off"
   and "confirmation on or off" exclude each other in one combination, and a
-  form that lets an operator choose it has a setting that means nothing.
+  form that lets an administrator choose it has a setting that means nothing.
   The mode is read at activation; the host reactivates a plugin when its
   settings change.
 - **No peer dependency on the connection.** The host's upload check compares
@@ -397,7 +397,7 @@ input schemas.
   not refusals and stay withheld, with two exceptions, both cases where Linear
   turned the request away before doing anything: a rate limit, reported with
   the reset time, because "wait" is something a person can act on; and a
-  rejected API key, because only an operator can fix it and the model must
+  rejected API key, because only an administrator can fix it and the model must
   not retry. Both are texts written here; nothing of Linear's response is
   passed on. On a host older
   than this rule a refusal is withheld like any other error.

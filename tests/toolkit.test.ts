@@ -79,7 +79,7 @@ async function rejects(
   });
 }
 
-/** Stage a write; answers with the conversation it now waits in. */
+/** Stage a write; answers with the chat it now waits in. */
 async function prepare(toolkit: Toolkit, input: unknown): Promise<string> {
   await run(toolkit, 'linear_prepare_write', input);
   return CONVERSATION;
@@ -938,17 +938,17 @@ describe('linear_prepare_write', () => {
   it('says in the tool description what happens next', () => {
     // The confirmation arrives in a LATER message of the user. The description
     // is the place the model reads that, whatever the host does to the result
-    // and whichever agent the operator granted the tools to.
+    // and whichever agent the administrator granted the tools to.
     const { toolkit } = setup();
     const tool = toolkit.tools.find((t) => t.id === 'linear_prepare_write');
     assert.ok(tool);
     assert.match(tool.description, /Nothing is written/);
-    assert.match(tool.description, /waits in this conversation, one at a time, for 10 minutes/);
+    assert.match(tool.description, /waits in this chat, one at a time, for 10 minutes/);
     assert.match(tool.description, /Show the user the preview, say that nothing is written yet, ask them to confirm/);
     assert.match(tool.description, /Call linear_commit_write only after the user has said yes in a later message/);
   });
 
-  it('stages the write for the calling conversation', async () => {
+  it('stages the write for the calling chat', async () => {
     const { toolkit, store, turns } = setup();
     await run(toolkit, 'linear_prepare_write', { kind: 'add_comment', issueKey: 'OMA-7', body: 'a' });
 
@@ -986,7 +986,7 @@ describe('linear_prepare_write', () => {
     assert.equal(store.peek(CONVERSATION)?.preview, 'New issue in OMA: Changed');
   });
 
-  it('refuses where no conversation could bring the confirmation', async () => {
+  it('refuses where no chat could bring the confirmation', async () => {
     // A scheduled routine, a tool called by another plugin, a host without a
     // turn context: a preview staged there would wait for a yes that cannot
     // come. Refused before Linear is asked anything.
@@ -995,7 +995,7 @@ describe('linear_prepare_write', () => {
 
     await rejects(
       run(toolkit, 'linear_prepare_write', { kind: 'create_issue', title: 'x' }),
-      /belongs to no conversation.*Nothing was written.*write mode/s,
+      /belongs to no chat.*Nothing was written.*write mode/s,
     );
     assert.equal(store.size(), 0);
     assert.deepEqual(mock.calls, []);
@@ -1341,7 +1341,7 @@ describe('linear_commit_write', () => {
     assert.equal(mock.mutations().length, 1);
   });
 
-  it('does not apply a change prepared in another conversation', async () => {
+  it('does not apply a change prepared in another chat', async () => {
     const { toolkit, mock, store, turns } = setup();
     await prepare(toolkit, { kind: 'add_comment', issueKey: 'OMA-7', body: 'mine' });
 
@@ -1380,17 +1380,17 @@ describe('linear_commit_write', () => {
     const { toolkit, mock } = setup();
     await rejects(
       run(toolkit, 'linear_commit_write', {}),
-      /No change is waiting for confirmation in this conversation/,
+      /No change is waiting for confirmation in this chat/,
     );
     assert.deepEqual(mock.mutations(), []);
   });
 
-  it('refuses outside a conversation', async () => {
+  it('refuses outside a chat', async () => {
     const { toolkit, mock, turns } = setup();
     await prepare(toolkit, { kind: 'add_comment', issueKey: 'OMA-7', body: 'note' });
     turns.leave();
 
-    await rejects(run(toolkit, 'linear_commit_write', {}), /belongs to no conversation/);
+    await rejects(run(toolkit, 'linear_commit_write', {}), /belongs to no chat/);
     assert.deepEqual(mock.mutations(), []);
   });
 });
@@ -1460,7 +1460,7 @@ describe('write mode direct', () => {
     assert.deepEqual(call?.args[1], { stateId: STATE_DONE.id });
   });
 
-  it('needs no conversation: a routine may write', async () => {
+  it('needs no chat: a routine may write', async () => {
     const { toolkit, mock, turns } = setup({}, {}, 'direct');
     turns.leave();
 

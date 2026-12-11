@@ -9,9 +9,9 @@ import { createToolkit, isWriteMode, type WriteMode } from './toolkit.js';
  * `@idaria/plugin-linear` — the Linear tools.
  *
  * A capability plugin of kind `tool` (spec 2042 §5.10, ADR-0014): it registers
- * the Linear tools with the kernel and holds no credential. The plugin has no
- * persona and no model loop of its own; the working rules for an agent ship as
- * the agent templates in manifest.yaml, which an operator turns into an agent
+ * the Linear tools with the kernel and holds no secret. The plugin has no
+ * personality and no model loop of its own; the working rules for an agent ship as
+ * the agent templates in manifest.yaml, which an administrator turns into an agent
  * in the Agent Builder.
  *
  * Reaching Linear is entirely the connection plugin's job:
@@ -31,7 +31,7 @@ import { createToolkit, isWriteMode, type WriteMode } from './toolkit.js';
  * settings change, and the tools of that mode are registered.
  *
  * A third declaration is optional: `optional_requires: ["turnContext@1"]`. The
- * confirmation mode asks that host service which conversation and which turn a
+ * confirmation mode asks that host service which chat and which turn a
  * call belongs to. A host without it still activates this plugin; a change
  * that needs confirming is then refused with a sentence that says why.
  *
@@ -84,7 +84,7 @@ export async function activate(ctx: PluginContext): Promise<LinearToolsHandle> {
   if (writeMode === 'confirm' && turnContext === undefined) {
     ctx.log(
       `service '${TURN_CONTEXT_SERVICE_NAME}' is not available on this host: a change cannot be bound to ` +
-        'its conversation, so every change that needs confirming will be refused',
+        'its chat, so every change that needs confirming will be refused',
     );
   }
 
@@ -119,7 +119,7 @@ export default { PLUGIN_ID, activate };
 
 /**
  * `ctx.config.require` throws when the field is unset, but its message is about
- * a missing config key rather than about what an operator has to do. The field
+ * a missing config key rather than about what an administrator has to do. The field
  * is the difference between "search my issues" working and every tool call
  * failing, so it is worth a sentence.
  */
@@ -141,7 +141,7 @@ function readDefaultTeamKey(ctx: PluginContext): string {
 }
 
 /**
- * The write mode the operator chose. An unset field is an install from before
+ * The write mode the administrator chose. An unset field is an install from before
  * the field existed, an unknown value a setting from another version; both
  * get the default rather than an activation failure, and the log says so.
  */

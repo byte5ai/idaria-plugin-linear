@@ -12,7 +12,7 @@ import { LinearAgentError, quoted } from './errors.js';
  * resolves every name to an id, renders a preview and stages the result here;
  * `linear_commit_write` applies what is staged, and only that.
  *
- * A staged write belongs to the conversation that prepared it. That is what
+ * A staged write belongs to the chat that prepared it. That is what
  * lets a plain "yes" find it again: nothing has to be carried from the turn
  * that showed the preview to the turn that confirms it.
  *
@@ -20,7 +20,7 @@ import { LinearAgentError, quoted } from './errors.js';
  *
  *   - **A staged write is inert.** It is a fully resolved descriptor, not a
  *     request in flight. Nothing here touches Linear.
- *   - **One per conversation.** What the user confirms is the one preview they
+ *   - **One per chat.** What the user confirms is the one preview they
  *     were shown last. A second prepare in the same turn is refused, because
  *     of two previews made in one turn nobody can say which one the user saw.
  *     A prepare in a later turn replaces the earlier one: that is a preview the
@@ -129,11 +129,11 @@ export interface PreparedWriteEntry {
 export class PreparedWriteError extends LinearAgentError {}
 
 export interface PreparedWriteStore {
-  /** Stage a validated, fully resolved write for the caller's conversation.
+  /** Stage a validated, fully resolved write for the caller's chat.
    *  Never touches Linear. Throws {@link PreparedWriteError} when a write
    *  staged in this same turn is still waiting. */
   stage(caller: Caller, write: PreparedWrite, preview: string): PreparedWriteEntry;
-  /** Remove and return the conversation's entry. Throws
+  /** Remove and return the chat's entry. Throws
    *  {@link PreparedWriteError} when nothing is waiting, when it expired, or
    *  when the call comes from the turn that staged it. */
   take(caller: Caller): PreparedWriteEntry;
@@ -163,7 +163,7 @@ export function createPreparedWriteStore(
   const ttlMs = opts.ttlMs ?? PREPARED_WRITE_TTL_MS;
   const expiredKeptMs = opts.expiredKeptMs ?? EXPIRED_WRITE_KEPT_MS;
   const now = opts.now ?? (() => Date.now());
-  /** Keyed by conversation. */
+  /** Keyed by chat. */
   const entries = new Map<string, PreparedWriteEntry>();
 
   /**
@@ -174,8 +174,8 @@ export function createPreparedWriteStore(
    * the sweep is only about not holding dead descriptors in memory.
    *
    * It drops an entry only well after its expiry. A sweep runs on every
-   * prepare in any conversation, and dropping an entry the moment it expired
-   * would turn a late yes in its own conversation into "nothing was
+   * prepare in any chat, and dropping an entry the moment it expired
+   * would turn a late yes in its own chat into "nothing was
    * prepared", when the true answer is "it expired, prepare it again".
    */
   function sweep(): number {
@@ -216,7 +216,7 @@ export function createPreparedWriteStore(
       const entry = entries.get(caller.conversation);
       if (!entry) {
         throw new PreparedWriteError(
-          'No change is waiting for confirmation in this conversation: none was prepared, it was ' +
+          'No change is waiting for confirmation in this chat: none was prepared, it was ' +
             'already committed, a newer one replaced it, or it expired more than a day ago. Nothing ' +
             'was written. Call ' +
             'linear_prepare_write again, show the new preview, and commit only after the user confirms it.',

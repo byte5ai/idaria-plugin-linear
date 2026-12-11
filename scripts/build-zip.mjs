@@ -20,7 +20,7 @@
  *
  *   - `@idaria/plugin-api` — a host-provided peer. Inlining it would fork the
  *     host's own types at runtime.
- *   - `zod` — also host-provided (the middleware ships zod 4, whose
+ *   - `zod` — also host-provided (the kernel ships zod 4, whose
  *     `z.toJSONSchema` builds the tools' input schemas in registerTools.ts).
  *     Inlining it would ship a second copy of what the host already has.
  *

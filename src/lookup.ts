@@ -37,7 +37,7 @@ import { LinearAgentError, quoted } from './errors.js';
  */
 
 /** Teams, states, users, labels, projects and cycles change on the scale of
- *  weeks. Five minutes is short enough that a state renamed mid-conversation
+ *  weeks. Five minutes is short enough that a state renamed mid-chat
  *  resolves correctly after one turn, and that a cycle which just ended stops
  *  being the current one soon after; long enough to collapse the lookups of a
  *  single prepare/commit exchange into one round of requests. */

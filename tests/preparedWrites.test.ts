@@ -13,7 +13,7 @@ import {
 
 /**
  * The store is the write gate of the confirmation mode. Its promises are that
- * a staged write is inert, that it belongs to one conversation, that it cannot
+ * a staged write is inert, that it belongs to one chat, that it cannot
  * be committed in the turn that staged it, that it applies once, and that it
  * dies of old age. Those are what is tested, with an injected clock rather
  * than a sleeping test.
@@ -64,7 +64,7 @@ describe('createPreparedWriteStore', () => {
     assert.equal(PREPARED_WRITE_TTL_MS, 10 * 60 * 1000);
   });
 
-  it('keeps one write per conversation', () => {
+  it('keeps one write per chat', () => {
     const store = createPreparedWriteStore();
     store.stage(TURN_1, WRITE, 'a');
     store.stage(ELSEWHERE, WRITE, 'b');
@@ -95,7 +95,7 @@ describe('createPreparedWriteStore', () => {
     assert.equal(store.peek('a')?.preparedInTurn, 'turn-2');
   });
 
-  it('returns the staged entry to a later turn of the same conversation', () => {
+  it('returns the staged entry to a later turn of the same chat', () => {
     const store = createPreparedWriteStore();
     const entry = store.stage(TURN_1, WRITE, 'the preview');
 
@@ -112,7 +112,7 @@ describe('createPreparedWriteStore', () => {
     assert.equal(store.take(TURN_2).preview, 'the preview');
   });
 
-  it('answers another conversation as if nothing were staged', () => {
+  it('answers another chat as if nothing were staged', () => {
     const store = createPreparedWriteStore();
     store.stage(TURN_1, WRITE, 'the preview');
 
@@ -214,9 +214,9 @@ describe('createPreparedWriteStore', () => {
     assert.equal(store.size(), 0);
   });
 
-  it('tells a late yes that its write expired, after another conversation prepared one', () => {
+  it('tells a late yes that its write expired, after another chat prepared one', () => {
     // A prepare anywhere sweeps. It must not erase the expired entry of a
-    // conversation whose user is about to answer.
+    // chat whose user is about to answer.
     const clock = fixedClock();
     const store = createPreparedWriteStore({ now: clock.now, ttlMs: 60_000 });
     store.stage(TURN_1, WRITE, 'mine');
