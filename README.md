@@ -32,7 +32,7 @@ plan is enough. The key goes into the connection, not into this plugin.
 1. Install and configure `@idaria/integration-linear` first, and check it
    with **Verbindung testen** (see its README). Without it this plugin's
    `requires:` is unresolved and it will not activate.
-2. `npm run build` here, then in the web UI: **Store** (`/store`) → source
+2. `npm run build` here, then in idaria Admin: **Store** (`/store`) → source
    switch **Lokal** → box "Neues Agent-Package hochladen." → **Datei wählen**
    → `out/idaria-plugin-linear-<version>.zip`. Expect "✓ Hochgeladen" and a
    card **Linear** among the capabilities. (Or
@@ -328,7 +328,7 @@ together. The host provides the package at runtime (a peer, `external` in the
 bundle).
 
 A version built this way installs only on idaria v0.271.1 or later
-(`compat.core` `>=1.120.0`); check the target hosts before publishing to the Hub.
+(`compat.core` `>=1.120.0`); check the target hosts before publishing to the idaria Hub.
 
 `npm run typecheck` also compiles against the **built** declarations of the
 adjacent connection package (`../idaria-integration-linear/dist`) through a

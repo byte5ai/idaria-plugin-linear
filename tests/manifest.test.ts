@@ -22,7 +22,7 @@ import { createLog, createMockLinear, createTurns } from './fixtures.js';
  * promises are load-bearing and fail silently rather than loudly:
  *
  *   - a version that disagrees with package.json ships a permanently
- *     mislabelled artefact (hub versions are immutable);
+ *     mislabelled artefact (idaria Hub versions are immutable);
  *   - an entry that disagrees with the build produces a plugin core cannot
  *     start;
  *   - the Linear API capability under `optional_requires:` instead of

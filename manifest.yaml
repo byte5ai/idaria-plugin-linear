@@ -27,7 +27,7 @@ identity:
   name: "Linear"
   version: "0.7.0" # === package.json "version"
   # Locale map, not a bare string (#885): a bare string is read as English, so
-  # German in this slot would surface as the English description in the Hub.
+  # German in this slot would surface as the English description in the idaria Hub.
   description:
     en: "Works with Linear issues from any channel: searches and reads them, lists projects and cycles, and creates, changes or comments on issues. By default every change is shown as a preview first and applied only after your explicit go-ahead."
     de: "Arbeitet aus jedem Kanal mit Linear-Aufgaben: sucht und liest sie, listet Projekte und Zyklen auf, legt Aufgaben an, ändert und kommentiert sie. In der Voreinstellung wird jede Änderung erst als Vorschau gezeigt und nur nach ausdrücklicher Bestätigung übernommen."
