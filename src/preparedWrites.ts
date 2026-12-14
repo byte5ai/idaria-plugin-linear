@@ -6,7 +6,7 @@ import { LinearAgentError, quoted } from './errors.js';
 /**
  * The prepared-write store: the write gate of the confirmation mode.
  *
- * Core does not enforce a two-phase confirm for any tool kind (ADR-0005
+ * The kernel does not enforce a two-phase confirm for any tool kind (ADR-0005
  * describes the pattern; nothing in the kernel implements it), so the gate has
  * to live in the plugin. `linear_prepare_write` validates an instruction,
  * resolves every name to an id, renders a preview and stages the result here;

@@ -10,12 +10,12 @@ schema_version: "1"
 #
 # No personality and no model loop of its own: the working rules for an agent ship
 # as the agent templates below, which an administrator turns into an agent in the
-# Agent Builder. Until 0.5.0 this package was `@idaria/agent-linear`; the core
+# Agent Builder. Until 0.5.0 this package was `@idaria/agent-linear`; the kernel
 # has no rename, so a stack with that id installed uninstalls it first.
 #
 # Sources of truth (do not guess):
 #   Client contract   the connection's INTEGRATION.md
-#   Runtime contract  idaria/middleware/packages/plugin-api/src/pluginContext.ts
+#   Runtime contract  idaria/kernel/packages/plugin-api/src/pluginContext.ts
 #   Packaging guide   idaria/docs/creating-plugins.md
 # ===========================================================================
 
@@ -74,7 +74,7 @@ requires:
 # with it, so the user's "yes" finds the change without a handle travelling
 # through the answer, and refuses a commit in the turn that prepared.
 # Optional, not required: the host publishes the service itself, no plugin
-# provides it, and a host without it must still be able to activate this agent
+# provides it, and a host without it must still be able to activate this plugin
 # for reading and for direct writes. `optional_requires:` is what grants
 # `ctx.services.get('turnContext')` without making it an activation
 # prerequisite.
@@ -135,7 +135,7 @@ setup:
           label:
             en: "Off (read only)"
             de: "Aus (nur lesen)"
-  # `self_test: true` obliges a plugin to ship an `onConfigure` hook, and core
+  # `self_test: true` obliges a plugin to ship an `onConfigure` hook, and the kernel
   # does not call one. Whether the API key works is answered by the Linear
   # connection's own connection check and shown in the Store; this plugin
   # holds no secret to check. A wrong team key surfaces on the first tool

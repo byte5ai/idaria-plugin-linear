@@ -201,7 +201,7 @@ resolves like one on the first. What it lists is cut at 250 records, with
 
 ## The write gate
 
-Core does not enforce a two-phase confirm for any tool kind, so in the
+The kernel does not enforce a two-phase confirm for any tool kind, so in the
 `confirm` mode the gate lives in this plugin. It spans two turns of the
 chat: one that shows the preview, one that brings the user's yes.
 
@@ -321,13 +321,13 @@ npm run build            # typecheck + test + zip into out/
 ```
 
 `@idaria/plugin-api` comes from npm, pinned to an exact version in
-`devDependencies`; `npm ci` is the whole setup, no core checkout is needed. That
+`devDependencies`; `npm ci` is the whole setup, no kernel checkout is needed. That
 version equals the lower bound of `compat.core` in `manifest.yaml` (ADR 0405 in
 byte5ai/idaria): the packaging script fails if they differ, so raise both
 together. The host provides the package at runtime (a peer, `external` in the
 bundle).
 
-A version built this way installs only on an idaria of the core 2.x line
+A version built this way installs only on an idaria of the kernel 2.x line
 (`compat.core` `>=2.0.0 <3.0`); check the target hosts before publishing to the idaria Hub.
 
 `npm run typecheck` also compiles against the **built** declarations of the
@@ -346,17 +346,17 @@ input schemas.
   from the toolkit at activation. Declaring the schemas a second time in the
   manifest would be a copy with nothing to keep it honest. A test holds the
   list to the toolkit's ids in every write mode.
-- **`compat.core: ">=2.0.0 <3.0"`** (the core 2.x line): equal to the
+- **`compat.core: ">=2.0.0 <3.0"`** (the kernel 2.x line): equal to the
   SDK the package builds against (ADR 0405 §8). 2.0.0 is the kernel that renamed
   its code names to the glossary (byte5ai/idaria#2978) and refuses a package
   whose range does not admit it. (Before that the floors were 1.120.0 and 1.78.0,
   the first kernel that knows the capability kinds, `agent_templates:` and
   `side_effects`.)
 - **`self_test: false`, and no connection check of its own.** Whether the API
-  key works is the Linear connection's answer: it exports the check core runs
+  key works is the Linear connection's answer: it exports the check the kernel runs
   after every activation and shows in the Store. This plugin holds no
   secret to check. (`self_test: true` would oblige it to ship an
-  `onConfigure` hook, which core does not call.)
+  `onConfigure` hook, which the kernel does not call.)
 - **One setup field for the write mode, not two switches.** "Changes on or off"
   and "confirmation on or off" exclude each other in one combination, and a
   form that lets an administrator choose it has a setting that means nothing.

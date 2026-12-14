@@ -23,7 +23,7 @@ import { createLog, createMockLinear, createTurns } from './fixtures.js';
  *
  *   - a version that disagrees with package.json ships a permanently
  *     mislabelled artefact (idaria Hub versions are immutable);
- *   - an entry that disagrees with the build produces a plugin core cannot
+ *   - an entry that disagrees with the build produces a plugin the kernel cannot
  *     start;
  *   - the Linear API capability under `optional_requires:` instead of
  *     `requires:` would let these tools activate with no Linear connection at
@@ -248,7 +248,7 @@ describe('manifest.yaml <-> code', () => {
     );
   });
 
-  it('ships no self-test, because core never invokes onConfigure', () => {
+  it('ships no self-test, because the kernel never invokes onConfigure', () => {
     assert.match(manifest, /self_test:\s*false/);
   });
 
