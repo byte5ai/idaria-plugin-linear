@@ -16,8 +16,8 @@ import { createLog, createMockLinear, type MockLinear } from './fixtures.js';
 
 /**
  * Activation is small, and everything it can get wrong is a wiring mistake an
- * operator would otherwise meet as an unexplained failure three turns into a
- * conversation: no Linear connection installed, or no team key entered.
+ * administrator would otherwise meet as an unexplained failure three turns into a
+ * chat: no Linear connection installed, or no team key entered.
  */
 
 interface Ctx {
@@ -177,7 +177,7 @@ describe('activate', () => {
     });
   });
 
-  it('tells the operator what to enter when the default team key is missing', async () => {
+  it('tells the administrator what to enter when the default team key is missing', async () => {
     const { ctx } = makeCtx({ config: {} });
     await assert.rejects(activate(ctx), (err: unknown) => {
       assert.ok(err instanceof Error);
@@ -207,7 +207,7 @@ describe('activate', () => {
     await handle.close();
   });
 
-  it('reads no secret of its own — the credential belongs to the connection', async () => {
+  it('reads no secret of its own — the secret belongs to the connection', async () => {
     // `ctx.secrets.require` throws in the fixture, so an activation that tried
     // to read `linear_api_key` here would fail this test rather than silently
     // shadowing the parent's value.
@@ -284,7 +284,7 @@ describe('write mode', () => {
 });
 
 describe('turn context', () => {
-  it('binds a prepared change to the conversation the host names', async () => {
+  it('binds a prepared change to the chat the host names', async () => {
     const host = turnContext();
     const mock = createMockLinear();
     const { ctx, tools } = makeCtx({
@@ -309,7 +309,7 @@ describe('turn context', () => {
 
     await assert.rejects(
       tools.call('linear_prepare_write', { kind: 'add_comment', issueKey: 'OMA-7', body: 'note' }),
-      /belongs to no conversation/,
+      /belongs to no chat/,
     );
     assert.deepEqual(mock.calls, []);
     assert.match(
@@ -332,7 +332,7 @@ describe('turn context', () => {
     await handle.close();
   });
 
-  it('does not ask for a conversation in the direct mode', async () => {
+  it('does not ask for a chat in the direct mode', async () => {
     const { ctx, mock, tools } = makeCtx({
       config: { [DEFAULT_TEAM_KEY_FIELD]: 'OMA', [WRITE_MODE_FIELD]: 'direct' },
     });

@@ -5,7 +5,7 @@ import type { ToolDescriptor, Toolkit } from './toolkit.js';
 
 /**
  * Hands every tool of the toolkit to the kernel with `ctx.tools.register`
- * (spec 2042 §5.10). The kernel offers the tools to the agents the operator
+ * (spec 2042 §5.10). The kernel offers the tools to the agents the administrator
  * granted this plugin to; the calling agent decides when to use them.
  *
  * The input schema is derived from each tool's Zod schema with Zod's own

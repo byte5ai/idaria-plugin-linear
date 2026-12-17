@@ -95,7 +95,7 @@ export interface TurnedAway {
  * person can act on:
  *
  * - a rate limit: wait, then try again;
- * - a rejected API key: an operator has to replace it. Retrying cannot help.
+ * - a rejected API key: an administrator has to replace it. Retrying cannot help.
  *
  * The text is written here and carries no part of Linear's response. The
  * errors are recognised by name because the connection is a separate bundle
@@ -106,7 +106,7 @@ export function connectionRefusal(err: unknown, turnedAway: TurnedAway): LinearA
   if (err.name === 'LinearAuthError') {
     return new LinearAgentError(
       `Linear rejected the API key of the Linear connection, so the request was turned away. ${turnedAway.outcome} ` +
-        "Do not retry: tell the user that an operator has to replace the key in the Linear connection's settings.",
+        "Do not retry: tell the user that an administrator has to replace the key in the Linear connection's settings.",
     );
   }
   if (err.name !== 'LinearRateLimitError') return undefined;

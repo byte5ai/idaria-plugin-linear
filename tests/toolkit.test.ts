@@ -6,7 +6,7 @@ import { LinearAgentError } from '../src/errors.js';
 import { createPreparedWriteStore } from '../src/preparedWrites.js';
 import { createToolkit, type Toolkit, type WriteMode } from '../src/toolkit.js';
 import {
-  CONVERSATION,
+  CHAT,
   createLog,
   createMockLinear,
   createTurns,
@@ -79,10 +79,10 @@ async function rejects(
   });
 }
 
-/** Stage a write; answers with the conversation it now waits in. */
+/** Stage a write; answers with the chat it now waits in. */
 async function prepare(toolkit: Toolkit, input: unknown): Promise<string> {
   await run(toolkit, 'linear_prepare_write', input);
-  return CONVERSATION;
+  return CHAT;
 }
 
 /** The user said yes: a new turn, and the commit made in it. */
@@ -938,27 +938,27 @@ describe('linear_prepare_write', () => {
   it('says in the tool description what happens next', () => {
     // The confirmation arrives in a LATER message of the user. The description
     // is the place the model reads that, whatever the host does to the result
-    // and whichever agent the operator granted the tools to.
+    // and whichever agent the administrator granted the tools to.
     const { toolkit } = setup();
     const tool = toolkit.tools.find((t) => t.id === 'linear_prepare_write');
     assert.ok(tool);
     assert.match(tool.description, /Nothing is written/);
-    assert.match(tool.description, /waits in this conversation, one at a time, for 10 minutes/);
+    assert.match(tool.description, /waits in this chat, one at a time, for 10 minutes/);
     assert.match(tool.description, /Show the user the preview, say that nothing is written yet, ask them to confirm/);
     assert.match(tool.description, /Call linear_commit_write only after the user has said yes in a later message/);
   });
 
-  it('stages the write for the calling conversation', async () => {
+  it('stages the write for the calling chat', async () => {
     const { toolkit, store, turns } = setup();
     await run(toolkit, 'linear_prepare_write', { kind: 'add_comment', issueKey: 'OMA-7', body: 'a' });
 
-    assert.equal(store.peek(CONVERSATION)?.write.kind, 'add_comment');
+    assert.equal(store.peek(CHAT)?.write.kind, 'add_comment');
 
-    turns.switchTo('conversation-2');
+    turns.switchTo('chat-2');
     await run(toolkit, 'linear_prepare_write', { kind: 'create_issue', title: 'b' });
 
-    assert.equal(store.peek(CONVERSATION)?.write.kind, 'add_comment');
-    assert.equal(store.peek('conversation-2')?.write.kind, 'create_issue');
+    assert.equal(store.peek(CHAT)?.write.kind, 'add_comment');
+    assert.equal(store.peek('chat-2')?.write.kind, 'create_issue');
     assert.equal(store.size(), 2);
   });
 
@@ -972,7 +972,7 @@ describe('linear_prepare_write', () => {
       run(toolkit, 'linear_prepare_write', { kind: 'create_issue', title: 'Second' }),
       /already waiting for the user's confirmation \('New issue in OMA: First'\).*One change per confirmation/s,
     );
-    assert.equal(store.peek(CONVERSATION)?.preview, 'New issue in OMA: First');
+    assert.equal(store.peek(CHAT)?.preview, 'New issue in OMA: First');
   });
 
   it('lets a later turn replace a preview the user did not confirm', async () => {
@@ -983,10 +983,10 @@ describe('linear_prepare_write', () => {
     await run(toolkit, 'linear_prepare_write', { kind: 'create_issue', title: 'Changed' });
 
     assert.equal(store.size(), 1);
-    assert.equal(store.peek(CONVERSATION)?.preview, 'New issue in OMA: Changed');
+    assert.equal(store.peek(CHAT)?.preview, 'New issue in OMA: Changed');
   });
 
-  it('refuses where no conversation could bring the confirmation', async () => {
+  it('refuses where no chat could bring the confirmation', async () => {
     // A scheduled routine, a tool called by another plugin, a host without a
     // turn context: a preview staged there would wait for a yes that cannot
     // come. Refused before Linear is asked anything.
@@ -995,7 +995,7 @@ describe('linear_prepare_write', () => {
 
     await rejects(
       run(toolkit, 'linear_prepare_write', { kind: 'create_issue', title: 'x' }),
-      /belongs to no conversation.*Nothing was written.*write mode/s,
+      /belongs to no chat.*Nothing was written.*write mode/s,
     );
     assert.equal(store.size(), 0);
     assert.deepEqual(mock.calls, []);
@@ -1003,14 +1003,14 @@ describe('linear_prepare_write', () => {
 
   it('resolves names to ids before staging anything', async () => {
     const { toolkit, store } = setup({ states: [STATE_TODO, STATE_DONE] });
-    const conversation = await prepare(toolkit, {
+    const chat = await prepare(toolkit, {
       kind: 'create_issue',
       title: 'New thing',
       stateName: 'todo',
       assignee: 'me',
       labels: ['mobile'],
     });
-    const staged = store.peek(conversation);
+    const staged = store.peek(chat);
     assert.ok(staged);
     assert.equal(staged.write.kind, 'create_issue');
     assert.deepEqual(staged.write, {
@@ -1029,12 +1029,12 @@ describe('linear_prepare_write', () => {
 
   it('prefers an exact state name over a longer one that contains it', async () => {
     const { toolkit, store } = setup({ states: [STATE_TODO, STATE_DONE, STATE_DONE_DEPLOY] });
-    const conversation = await prepare(toolkit, {
+    const chat = await prepare(toolkit, {
       kind: 'update_issue',
       issueKey: 'OMA-7',
       stateName: 'Done',
     });
-    const staged = store.peek(conversation);
+    const staged = store.peek(chat);
     assert.ok(staged && staged.write.kind === 'update_issue');
     assert.equal(staged.write.patch.stateId, STATE_DONE.id);
   });
@@ -1152,13 +1152,13 @@ describe('linear_prepare_write', () => {
 
   it('patches only the fields that differ, and says the rest is unchanged', async () => {
     const { toolkit, store } = setup({ states: [STATE_TODO, STATE_DONE] });
-    const conversation = await prepare(toolkit, {
+    const chat = await prepare(toolkit, {
       kind: 'update_issue',
       issueKey: 'OMA-7',
       stateName: 'Done',
       assignee: 'me', // already the assignee
     });
-    const staged = store.peek(conversation);
+    const staged = store.peek(chat);
     assert.ok(staged && staged.write.kind === 'update_issue');
     assert.deepEqual(staged.write.patch, { stateId: STATE_DONE.id });
     assert.equal(
@@ -1184,12 +1184,12 @@ describe('linear_prepare_write', () => {
 
   it('clears an assignee when asked for "none"', async () => {
     const { toolkit, store } = setup();
-    const conversation = await prepare(toolkit, {
+    const chat = await prepare(toolkit, {
       kind: 'update_issue',
       issueKey: 'OMA-7',
       assignee: 'none',
     });
-    const staged = store.peek(conversation);
+    const staged = store.peek(chat);
     assert.ok(staged && staged.write.kind === 'update_issue');
     assert.deepEqual(staged.write.patch, { assigneeId: null });
     assert.match(staged.preview, /assignee andre → nobody/);
@@ -1209,12 +1209,12 @@ describe('linear_prepare_write', () => {
 
   it('replaces the whole label set, since that is what the client does', async () => {
     const { toolkit, store } = setup();
-    const conversation = await prepare(toolkit, {
+    const chat = await prepare(toolkit, {
       kind: 'update_issue',
       issueKey: 'OMA-7',
       labels: ['mobile'],
     });
-    const staged = store.peek(conversation);
+    const staged = store.peek(chat);
     assert.ok(staged && staged.write.kind === 'update_issue');
     assert.deepEqual(staged.write.patch, { labelIds: [LABEL_MOBILE.id] });
     assert.match(staged.preview, /labels bug → mobile/);
@@ -1222,12 +1222,12 @@ describe('linear_prepare_write', () => {
 
   it('collapses a repeated label rather than sending it twice', async () => {
     const { toolkit, store } = setup({ issues: [makeIssue({ labels: [] })] });
-    const conversation = await prepare(toolkit, {
+    const chat = await prepare(toolkit, {
       kind: 'update_issue',
       issueKey: 'OMA-7',
       labels: ['bug', 'BUG'],
     });
-    const staged = store.peek(conversation);
+    const staged = store.peek(chat);
     assert.ok(staged && staged.write.kind === 'update_issue');
     assert.deepEqual(staged.write.patch, { labelIds: ['label-bug'] });
     assert.match(staged.preview, /labels none → bug$/m);
@@ -1341,15 +1341,15 @@ describe('linear_commit_write', () => {
     assert.equal(mock.mutations().length, 1);
   });
 
-  it('does not apply a change prepared in another conversation', async () => {
+  it('does not apply a change prepared in another chat', async () => {
     const { toolkit, mock, store, turns } = setup();
     await prepare(toolkit, { kind: 'add_comment', issueKey: 'OMA-7', body: 'mine' });
 
-    turns.switchTo('conversation-2');
+    turns.switchTo('chat-2');
     await rejects(run(toolkit, 'linear_commit_write', {}), /No change is waiting/);
 
     assert.deepEqual(mock.mutations(), []);
-    assert.equal(store.peek(CONVERSATION)?.write.kind, 'add_comment');
+    assert.equal(store.peek(CHAT)?.write.kind, 'add_comment');
   });
 
   it('commits one change and prepares the next in the same turn', async () => {
@@ -1362,7 +1362,7 @@ describe('linear_commit_write', () => {
     await run(toolkit, 'linear_prepare_write', { kind: 'create_issue', title: 'Second' });
 
     assert.equal(mock.mutations().length, 1);
-    assert.equal(store.peek(CONVERSATION)?.preview, 'New issue in OMA: Second');
+    assert.equal(store.peek(CHAT)?.preview, 'New issue in OMA: Second');
   });
 
   it('refuses an expired change and writes nothing', async () => {
@@ -1380,17 +1380,17 @@ describe('linear_commit_write', () => {
     const { toolkit, mock } = setup();
     await rejects(
       run(toolkit, 'linear_commit_write', {}),
-      /No change is waiting for confirmation in this conversation/,
+      /No change is waiting for confirmation in this chat/,
     );
     assert.deepEqual(mock.mutations(), []);
   });
 
-  it('refuses outside a conversation', async () => {
+  it('refuses outside a chat', async () => {
     const { toolkit, mock, turns } = setup();
     await prepare(toolkit, { kind: 'add_comment', issueKey: 'OMA-7', body: 'note' });
     turns.leave();
 
-    await rejects(run(toolkit, 'linear_commit_write', {}), /belongs to no conversation/);
+    await rejects(run(toolkit, 'linear_commit_write', {}), /belongs to no chat/);
     assert.deepEqual(mock.mutations(), []);
   });
 });
@@ -1460,7 +1460,7 @@ describe('write mode direct', () => {
     assert.deepEqual(call?.args[1], { stateId: STATE_DONE.id });
   });
 
-  it('needs no conversation: a routine may write', async () => {
+  it('needs no chat: a routine may write', async () => {
     const { toolkit, mock, turns } = setup({}, {}, 'direct');
     turns.leave();
 

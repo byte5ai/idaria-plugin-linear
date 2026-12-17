@@ -378,26 +378,26 @@ export function createLog(): { log: (...args: unknown[]) => void; lines: unknown
 }
 
 /**
- * A conversation whose turns the test advances by hand.
+ * A chat whose turns the test advances by hand.
  *
- * The write gate asks the host which conversation and which turn a tool call
+ * The write gate asks the host which chat and which turn a tool call
  * belongs to. In a test that answer is this object: `next()` is the user
  * sending another message, `switchTo()` a call arriving from somewhere else,
- * `leave()` a call that belongs to no conversation at all.
+ * `leave()` a call that belongs to no chat at all.
  */
 export interface Turns {
   readonly caller: CallerReader;
   next(): void;
-  switchTo(conversation: string): void;
+  switchTo(chat: string): void;
   leave(): void;
 }
 
-/** The conversation a fresh {@link createTurns} starts in. */
-export const CONVERSATION = 'conversation-1';
+/** The chat a fresh {@link createTurns} starts in. */
+export const CHAT = 'chat-1';
 
 export function createTurns(): Turns {
   let count = 1;
-  let now: Caller | undefined = { conversation: CONVERSATION, turn: 'turn-1' };
+  let now: Caller | undefined = { chat: CHAT, turn: 'turn-1' };
   const nextTurn = (): string => {
     count += 1;
     return `turn-${String(count)}`;
@@ -405,10 +405,10 @@ export function createTurns(): Turns {
   return {
     caller: () => now,
     next() {
-      if (now !== undefined) now = { conversation: now.conversation, turn: nextTurn() };
+      if (now !== undefined) now = { chat: now.chat, turn: nextTurn() };
     },
-    switchTo(conversation) {
-      now = { conversation, turn: nextTurn() };
+    switchTo(chat) {
+      now = { chat, turn: nextTurn() };
     },
     leave() {
       now = undefined;
