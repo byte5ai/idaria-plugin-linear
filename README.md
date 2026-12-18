@@ -328,7 +328,7 @@ together. The host provides the package at runtime (a peer, `external` in the
 bundle).
 
 A version built this way installs only on an idaria of the kernel 2.x line
-(`compat.core` `>=2.0.0 <3.0`); check the target hosts before publishing to the idaria Hub.
+(`compat.core` `>=2.4.0 <3.0`); check the target hosts before publishing to the idaria Hub.
 
 `npm run typecheck` also compiles against the **built** declarations of the
 adjacent connection package (`../idaria-integration-linear/dist`) through a
@@ -346,8 +346,8 @@ input schemas.
   from the toolkit at activation. Declaring the schemas a second time in the
   manifest would be a copy with nothing to keep it honest. A test holds the
   list to the toolkit's ids in every write mode.
-- **`compat.core: ">=2.0.0 <3.0"`** (the kernel 2.x line): equal to the
-  SDK the package builds against (ADR 0405 §8). 2.0.0 is the kernel that renamed
+- **`compat.core: ">=2.4.0 <3.0"`** (the kernel 2.x line): equal to the
+  SDK the package builds against, 2.4.0 (ADR 0405 §8). 2.0.0 is the kernel that renamed
   its code names to the glossary (byte5ai/idaria#2978) and refuses a package
   whose range does not admit it. (Before that the floors were 1.120.0 and 1.78.0,
   the first kernel that knows the capability kinds, `agent_templates:` and

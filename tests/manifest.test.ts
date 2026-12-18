@@ -159,7 +159,7 @@ describe('manifest.yaml <-> code', () => {
   });
 
   it('asks for hosts from the SDK version it builds against (ADR 0405)', () => {
-    assert.equal(scalar('core'), '>=2.0.0 <3.0');
+    assert.equal(scalar('core'), '>=2.4.0 <3.0');
   });
 
   it('declares the effect of every tool the code has, and of no other', () => {
