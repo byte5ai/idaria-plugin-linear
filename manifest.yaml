@@ -44,9 +44,9 @@ identity:
 # `capabilities[].side_effects`. An older one would read this package as an
 # agent plugin without a prompt.
 compat:
-  # Lower bound = exact @idaria/plugin-api devDependency (ADR 0405 §8, 2.4.0); 2.0.0 is the kernel with the
+  # Lower bound = exact @idaria/plugin-api devDependency (ADR 0405 §8, 2.6.0); 2.0.0 is the kernel with the
   # code names of the glossary (byte5ai/idaria#2978). (Previous floor 1.120.0: the first version on npm.)
-  core: ">=2.4.0 <3.0"
+  core: ">=2.6.0 <3.0"
   node: ">=20"
 
 # Safe to grant to more than one agent. The kernel keeps a single
